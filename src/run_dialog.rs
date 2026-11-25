@@ -286,7 +286,7 @@ impl Dlg<'_> {
                 cx: width * dpi / 96,
                 ..Default::default()
             };
-            lv::insert_column(list, i as i32, col, Some(title));
+            lv::insert_column(list, i as i32, col, Some(crate::text::tr(title)));
         }
         // The list outlives the box (both go with the dialog), and the
         // subclass goes with the box.

@@ -9,6 +9,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{HMENU, MFS_GRAYED};
 
 use crate::columns::{self, COL_NAME, COLS};
 use crate::filter::Filter;
+use crate::text;
 use crate::win::menu::{self as wmenu, By, NewItem};
 
 // File, and the row context menu.
@@ -225,12 +226,20 @@ fn append(menu: HMENU, item: &Item<'_>) {
 
 /// Puts `item` at position `pos` of `menu` (`u32::MAX`: at the end).
 fn insert(menu: HMENU, pos: u32, item: &Item<'_>) {
+    // A menu's label is the interface's (its shortcut after the tab stays);
+    // a bookmark's or a search's name goes through `label` and is left as
+    // it is.
+    let text = match *item {
+        Cmd(_, text) | Radio(_, text) | Greyed(text) | Sub(text, _) => text::menu_label(text),
+        Sep => String::new(),
+    };
+    let label = text.as_str();
     let new = match *item {
-        Cmd(id, label) => NewItem::command(u32::from(id), label),
-        Radio(id, label) => NewItem::command(u32::from(id), label).radio(),
+        Cmd(id, _) => NewItem::command(u32::from(id), label),
+        Radio(id, _) => NewItem::command(u32::from(id), label).radio(),
         Sep => NewItem::separator(),
-        Greyed(label) => NewItem::text(label).state(MFS_GRAYED),
-        Sub(label, sub) => NewItem::submenu(label, sub),
+        Greyed(_) => NewItem::text(label).state(MFS_GRAYED),
+        Sub(_, sub) => NewItem::submenu(label, sub),
     };
     // Windows copies the text.
     wmenu::insert(menu, pos, &new);
@@ -815,7 +824,10 @@ pub fn header_menu(shown: &[bool; COLS], on: Option<usize>) -> HMENU {
 pub fn columns_menu(ids: &[usize]) -> HMENU {
     let menu = popup(&[]);
     for &id in ids {
-        append(menu, &Cmd(COLUMN_FIRST + id as u16, columns::title(id)));
+        append(
+            menu,
+            &Cmd(COLUMN_FIRST + id as u16, columns::display_title(id)),
+        );
     }
     menu
 }

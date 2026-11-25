@@ -1107,11 +1107,16 @@ fn connect<'a>(conn: &'a mut Option<Pipe>, shared: &Shared) -> Result<&'a mut Pi
                 }
             }
             Response::Error { message, .. } => {
-                return Err(Failure::Other(format!(
-                    "gozd refused this client: {message}"
+                return Err(Failure::Other(crate::text::fmt(
+                    "gozd refused this client: {}",
+                    &[&message],
                 )));
             }
-            _ => return Err(Failure::Other("unexpected reply from gozd".into())),
+            _ => {
+                return Err(Failure::Other(
+                    crate::text::tr("unexpected reply from gozd").into(),
+                ));
+            }
         }
         // Only the worker's connections ask (a stream's has nobody to tell).
         if shared.msg != 0 {

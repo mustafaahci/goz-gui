@@ -140,12 +140,16 @@ pub fn entries(
         let mut args = base.clone();
         args.push("-s".into());
         args.push(s.clone());
-        out.push(("Recent Searches", title(s), args_line(&args)));
+        out.push((
+            crate::text::tr("Recent Searches"),
+            title(s),
+            args_line(&args),
+        ));
     }
     for (name, a) in marks.iter().take(MAX_ITEMS) {
         let mut args = base.clone();
         args.extend(a.iter().cloned());
-        out.push(("Bookmarks", title(name), args_line(&args)));
+        out.push((crate::text::tr("Bookmarks"), title(name), args_line(&args)));
     }
     out
 }
@@ -248,7 +252,10 @@ fn commit(id: &str, items: &[(&'static str, String, String)]) -> windows::core::
         }
         let exe = exe_path();
         let mut skipped = 0;
-        for category in ["Recent Searches", "Bookmarks"] {
+        for category in [
+            crate::text::tr("Recent Searches"),
+            crate::text::tr("Bookmarks"),
+        ] {
             let collection = ObjectCollection::new()?;
             let mut any = false;
             for (_, title, args) in items.iter().filter(|(c, _, _)| *c == category) {

@@ -342,9 +342,10 @@ impl Edit {
     fn last_row_look(&self) -> [(u16, Units, String, bool); 3] {
         let f = &self.was;
         let shown = |items: &[String], at: usize| {
-            at.checked_sub(1)
-                .and_then(|i| items.get(i))
-                .map_or_else(|| NO_CHANGE.to_owned(), String::clone)
+            at.checked_sub(1).and_then(|i| items.get(i)).map_or_else(
+                || crate::text::tr(NO_CHANGE).to_owned(),
+                |s| crate::text::tr(s).to_owned(),
+            )
         };
         let filter_titles: Vec<&str> = Filter::all().iter().map(|f| f.title()).collect();
         let (_, filter_at) = choices(&filter_titles, &f.filter);
@@ -356,7 +357,7 @@ impl Edit {
             (
                 ID_DIR,
                 DIR,
-                DIRECTIONS[usize::from(f.descending)].to_owned(),
+                crate::text::tr(DIRECTIONS[usize::from(f.descending)]).to_owned(),
                 sort_at != 0,
             ),
         ]

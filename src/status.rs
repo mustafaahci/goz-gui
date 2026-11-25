@@ -207,7 +207,11 @@ pub enum Selection {
 }
 
 fn count(n: u64, one: &str, many: &str) -> String {
-    format!("{} {}", format::grouped(n), if n == 1 { one } else { many })
+    format!(
+        "{} {}",
+        format::grouped(n),
+        crate::text::tr(if n == 1 { one } else { many })
+    )
 }
 
 /// The left side's parts: `683 items | Size: 87.2 KB | Date Modified: … |
@@ -218,12 +222,12 @@ pub fn left_parts(total: u64, selection: Selection) -> Vec<String> {
         Selection::None => {}
         Selection::One { size, date, parent } => {
             if let Some(size) = size {
-                parts.push(format!("Size: {}", format::size_auto(size)));
+                parts.push(crate::text::fmt("Size: {}", &[&format::size_auto(size)]));
             }
             if let Some(date) = date {
-                parts.push(format!("Date Modified: {date}"));
+                parts.push(crate::text::fmt("Date Modified: {}", &[&date]));
             }
-            parts.push(format!("Path: {parent}"));
+            parts.push(crate::text::fmt("Path: {}", &[&parent]));
         }
         Selection::Many(n) => parts.push(count(n, "item selected", "items selected")),
     }
@@ -367,7 +371,7 @@ pub fn paint(app: &App, hdc: HDC) {
                 None => left_parts(m.total, selection),
             };
             if let Some(why) = &m.partial_failure {
-                left.push(format!("Some rows were not loaded: {why}"));
+                left.push(crate::text::fmt("Some rows were not loaded: {}", &[&why]));
             }
             let sizes = held
                 .iter()

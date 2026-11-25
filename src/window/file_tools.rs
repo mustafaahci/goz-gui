@@ -150,9 +150,14 @@ fn trouble(what: &str, results: &[StepResult]) -> Option<String> {
     }
     let why = why?;
     let items = if failed == 1 { "item" } else { "items" };
-    Some(format!(
-        "Could not {what} {} {items}: {why}",
-        crate::format::grouped(failed as u64)
+    Some(crate::text::fmt(
+        "Could not {} {} {}: {}",
+        &[
+            &crate::text::tr(what),
+            &crate::format::grouped(failed as u64),
+            &crate::text::tr(items),
+            &why,
+        ],
     ))
 }
 
@@ -160,7 +165,7 @@ impl App {
     /// The window starts: the Edit menu gets the tools' items, in
     /// Everything's places.
     pub(super) fn start_file_tools(&self) {
-        let edit = self.menus.edit;
+        let edit = self.menus.get().edit;
         menu::add_items(
             edit,
             None,
@@ -199,7 +204,7 @@ impl App {
     /// A menu is about to open: Undo and Redo say what they would undo or
     /// redo, and the tools that act on the selection are greyed without one.
     pub(super) fn file_tools_menu_popup(&self, popup: HMENU) {
-        if popup == self.menus.edit {
+        if popup == self.menus.get().edit {
             let (undo, redo) = {
                 let s = self.file_tools.stack.borrow();
                 (
@@ -685,9 +690,9 @@ impl App {
             return;
         }
         let folder = parent(&nf.path).map(text).unwrap_or_default();
-        self.show_note(format!(
-            "Made \"{}\" in {folder}; it is not among the results of this search",
-            text(crate::filetools::name_of(&nf.path))
+        self.show_note(crate::text::fmt(
+            "Made \"{}\" in {}; it is not among the results of this search",
+            &[&text(crate::filetools::name_of(&nf.path)), &folder],
         ));
     }
 
@@ -840,14 +845,15 @@ impl App {
                     Action::CreateShortcut => "make a shortcut to",
                 };
                 match (&outcome, trouble(what, &results)) {
-                    (Outcome::Cancelled, _) => self.show_note(format!(
+                    (Outcome::Cancelled, _) => self.show_note(crate::text::fmt(
                         "{} stopped: not every item was done",
-                        action.label()
+                        &[&crate::text::tr(action.label())],
                     )),
                     (_, Some(note)) => self.show_note(note),
-                    (Outcome::Failed(why), None) => {
-                        self.show_note(format!("Could not {what}: {why}"))
-                    }
+                    (Outcome::Failed(why), None) => self.show_note(crate::text::fmt(
+                        "Could not {}: {}",
+                        &[&crate::text::tr(what), &why],
+                    )),
                     _ => {
                         if let Some(note) = landed(&results) {
                             self.show_note(note);
@@ -900,10 +906,17 @@ impl App {
             return;
         }
         let note = trouble(verb, results).unwrap_or_else(|| {
-            format!(
-                "{} stopped: {} items were not done",
-                if verb == "undo" { "Undo" } else { "Redo" },
-                left.items.len()
+            crate::text::fmt(
+                "{} stopped: {} {} were not done",
+                &[
+                    &crate::text::tr(if verb == "undo" { "Undo" } else { "Redo" }),
+                    &left.items.len(),
+                    &crate::text::tr(if left.items.len() == 1 {
+                        "item"
+                    } else {
+                        "items"
+                    }),
+                ],
             )
         });
         self.show_note(note);

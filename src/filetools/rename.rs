@@ -397,7 +397,7 @@ impl NewParser<'_> {
             }
         }
         match end {
-            Some(e) => Err(format!("a function has no closing {e}")),
+            Some(e) => Err(crate::text::fmt("a function has no closing {}", &[&e])),
             None => {
                 flush(&mut text, &mut out);
                 Ok(out)

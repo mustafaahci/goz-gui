@@ -1096,7 +1096,7 @@ impl Dlg {
                 let Some(p) = list.get((n - DELETE) as usize) else {
                     return;
                 };
-                let ask = format!("Delete the preset \"{}\"?", p.name);
+                let ask = crate::text::fmt("Delete the preset \"{}\"?", &[&p.name]);
                 if msgbox::show(dlg, &ask, "Presets", MB_YESNO | MB_ICONQUESTION) == IDYES {
                     self.presets.borrow_mut().retain(|q| q.name != p.name);
                     self.presets_changed.set(true);
@@ -1132,7 +1132,10 @@ impl Dlg {
             .iter()
             .any(|p| p.name.eq_ignore_ascii_case(&name));
         if taken {
-            let ask = format!("A preset named \"{name}\" already exists. Replace it?");
+            let ask = crate::text::fmt(
+                "A preset named \"{}\" already exists. Replace it?",
+                &[&name],
+            );
             if msgbox::show(dlg, &ask, "Presets", MB_YESNO | MB_ICONQUESTION) != IDYES {
                 return;
             }
@@ -1276,26 +1279,33 @@ fn transfer_status(
         .count();
     let bad: Vec<Problem> = p.problems.iter().flatten().copied().collect();
     let count = |k: usize, one: &str, many: &str| {
-        format!(
+        crate::text::fmt(
             "{} {}",
-            crate::format::grouped(k as u64),
-            if k == 1 { one } else { many }
+            &[
+                &crate::format::grouped(k as u64),
+                &crate::text::tr(if k == 1 { one } else { many }),
+            ],
         )
     };
-    let mut text = format!(
-        "{}: {} to {verb}, {} renamed",
-        count(files.len(), "file", "files"),
-        crate::format::grouped(going as u64),
-        crate::format::grouped(renamed as u64)
+    let mut text = crate::text::fmt(
+        "{}: {} to {}, {} renamed",
+        &[
+            &count(files.len(), "file", "files"),
+            &crate::format::grouped(going as u64),
+            &crate::text::tr(verb),
+            &crate::format::grouped(renamed as u64),
+        ],
     );
     if let Some(first) = bad.first() {
-        text.push_str(&format!(
+        text.push_str(&crate::text::fmt(
             "; {} ({})",
-            count(bad.len(), "problem", "problems"),
-            first.text().replace('\n', " ")
+            &[
+                &count(bad.len(), "problem", "problems"),
+                &first.text().replace('\n', " "),
+            ],
         ));
     } else if dest.is_none() {
-        text.push_str("; checking the folder...");
+        text.push_str(crate::text::tr("; checking the folder..."));
     }
     (text, bad.is_empty() && dest == Some(true) && going > 0)
 }
@@ -1314,26 +1324,32 @@ fn status(files: &[File], p: &Preview, scanned: bool) -> (String, bool) {
         .count();
     let bad: Vec<Problem> = p.problems.iter().flatten().copied().collect();
     let count = |k: usize, one: &str, many: &str| {
-        format!(
+        crate::text::fmt(
             "{} {}",
-            crate::format::grouped(k as u64),
-            if k == 1 { one } else { many }
+            &[
+                &crate::format::grouped(k as u64),
+                &crate::text::tr(if k == 1 { one } else { many }),
+            ],
         )
     };
-    let mut text = format!(
+    let mut text = crate::text::fmt(
         "{}: {} renamed, {} unchanged",
-        count(n, "file", "files"),
-        crate::format::grouped(renamed as u64),
-        crate::format::grouped((n - renamed) as u64)
+        &[
+            &count(n, "file", "files"),
+            &crate::format::grouped(renamed as u64),
+            &crate::format::grouped((n - renamed) as u64),
+        ],
     );
     if let Some(first) = bad.first() {
-        text.push_str(&format!(
+        text.push_str(&crate::text::fmt(
             "; {} ({})",
-            count(bad.len(), "problem", "problems"),
-            first.text().replace('\n', " ")
+            &[
+                &count(bad.len(), "problem", "problems"),
+                &first.text().replace('\n', " "),
+            ],
         ));
     } else if !scanned {
-        text.push_str("; checking the folders...");
+        text.push_str(crate::text::tr("; checking the folders..."));
     }
     (text, bad.is_empty() && scanned && renamed > 0)
 }

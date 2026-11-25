@@ -272,7 +272,10 @@ fn run(
         Streamed::Stopped
     };
     let ended = match (head_failed, streamed) {
-        (Some(e), _) => Ended::Failed(format!("{} could not be written: {e}", job.path.display())),
+        (Some(e), _) => Ended::Failed(crate::text::fmt(
+            "{} could not be written: {}",
+            &[&job.path.display(), &e],
+        )),
         (None, Streamed::Done(n)) => {
             // On the disk before the rename makes it the file.
             let wrote = out

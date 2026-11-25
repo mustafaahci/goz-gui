@@ -410,7 +410,7 @@ impl App {
     /// commands at its top, as Everything's; History its Recently Closed
     /// Tabs.
     pub(super) fn tab_menu_popup(&self, popup: HMENU) {
-        if popup == self.menus.file {
+        if popup == self.menus.get().file {
             menu::add_items(
                 popup,
                 None,
@@ -422,7 +422,7 @@ impl App {
                     Item::Sep,
                 ],
             );
-        } else if popup == self.menus.history {
+        } else if popup == self.menus.get().history {
             self.add_closed_tabs(popup);
         }
     }

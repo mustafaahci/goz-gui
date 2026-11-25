@@ -206,6 +206,12 @@ fn bit(on: bool) -> Field {
     Field::plain(if on { "1" } else { "0" })
 }
 
+/// A sort key's name as the interface shows it (a dialog's list): the
+/// column's title in the interface's language.
+pub fn display_sort_name(key: SortKey) -> &'static str {
+    crate::text::tr(sort_name(key))
+}
+
 /// The Sort column's name for a sort key: the column's title (also what
 /// the settings file's `sort` holds).
 pub fn sort_name(key: SortKey) -> &'static str {

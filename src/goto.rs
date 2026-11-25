@@ -25,7 +25,7 @@ const CANCEL: u16 = IDCANCEL as u16;
 
 /// The number box's label: Everything's, with the range.
 pub fn label(count: u64) -> String {
-    format!("Result &number (1 - {}):", format::grouped(count))
+    crate::text::fmt("Result &number (1 - {}):", &[&format::grouped(count)])
 }
 
 struct Ask {

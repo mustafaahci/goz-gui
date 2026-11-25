@@ -138,14 +138,18 @@ impl Indexes {
 /// The note under the switches.
 fn note_of(known: &Known) -> String {
     match known {
-        Known::Asking => format!("Asking gozd for its index settings…\n\n{ALWAYS}"),
-        Known::Settings(_) => format!(
-            "These are gozd's settings, for every user of this computer; changing them \
-             takes goz-gui run as administrator.\n\n{ALWAYS}"
+        Known::Asking => crate::text::fmt(
+            "Asking gozd for its index settings…\n\n{}",
+            &[&crate::text::tr(ALWAYS)],
         ),
-        Known::Unavailable(why) => {
-            format!("{why} Until then they cannot be shown or changed here.\n\n{ALWAYS}")
-        }
+        Known::Settings(_) => crate::text::fmt(
+            "These are gozd's settings, for every user of this computer; changing them takes goz-gui run as administrator.\n\n{}",
+            &[&crate::text::tr(ALWAYS)],
+        ),
+        Known::Unavailable(why) => crate::text::fmt(
+            "{} Until then they cannot be shown or changed here.\n\n{}",
+            &[&why, &crate::text::tr(ALWAYS)],
+        ),
     }
 }
 
@@ -413,7 +417,9 @@ impl Page for Indexes {
             .spawn(move || {
                 let said = match source.set(&change) {
                     Ok(done) => done,
-                    Err(why) => format!("gozd's index settings were not changed: {why}"),
+                    Err(why) => {
+                        crate::text::fmt("gozd's index settings were not changed: {}", &[&why])
+                    }
                 };
                 // Read back, so the page shows what gozd has.
                 let got = source.get();

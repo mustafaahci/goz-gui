@@ -135,9 +135,9 @@ pub fn edit(
             (50, 54, 203, 14),
         );
     if note_h > 0 {
-        let note = format!(
+        let note = crate::text::fmt(
             "goz cannot apply this filter's {} yet: it is kept, but not offered in the menus.",
-            unsupported.join(", ")
+            &[&unsupported.join(", ")],
         );
         t.control(
             Class::Static,
@@ -368,7 +368,7 @@ fn row_texts(list: &List, row: Row) -> [String; 2] {
     match row {
         Row::Builtin(i) => {
             let f = Filter::ALL[i];
-            [f.title().to_owned(), f.search()]
+            [f.display_title().to_owned(), f.search()]
         }
         Row::Custom(i) => {
             let def = &list.custom[i];
@@ -393,7 +393,7 @@ impl Organize {
                 cx: width * dpi / 96,
                 ..Default::default()
             };
-            lv::insert_column(lv, i as i32, col, Some(title));
+            lv::insert_column(lv, i as i32, col, Some(crate::text::tr(title)));
         }
         apply_theme(dlg, self.look.get().dark);
         center_on_owner(dlg);
@@ -518,10 +518,9 @@ impl Organize {
                 if missing.is_empty() {
                     String::new()
                 } else {
-                    format!(
-                        "goz cannot apply this filter's {} yet: it is kept, but not offered in \
-                         the menus.",
-                        missing.join(", ")
+                    crate::text::fmt(
+                        "goz cannot apply this filter's {} yet: it is kept, but not offered in the menus.",
+                        &[&missing.join(", ")],
                     )
                 }
             }
@@ -628,7 +627,7 @@ impl Organize {
             Err(why) => warn(
                 dlg,
                 "Import Filters",
-                &format!("{} could not be imported: {why}.", path.display()),
+                &crate::text::fmt("{} could not be imported: {}.", &[&path.display(), &why]),
             ),
         }
     }
@@ -649,9 +648,9 @@ impl Organize {
             warn(
                 dlg,
                 "Export Filters",
-                &format!(
+                &crate::text::fmt(
                     "{} is goz-gui's own file. Export the filters to another file or folder.",
-                    path.display()
+                    &[&path.display()],
                 ),
             );
             return;
@@ -660,9 +659,9 @@ impl Organize {
             warn(
                 dlg,
                 "Export Filters",
-                &format!(
-                    "The filters could not be exported to {}: {e}",
-                    path.display()
+                &crate::text::fmt(
+                    "The filters could not be exported to {}: {}",
+                    &[&path.display(), &e],
                 ),
             );
         }

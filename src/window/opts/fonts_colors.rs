@@ -153,7 +153,7 @@ impl FontsColors {
             let list = item(page, STATES);
             listbox::reset(list);
             for s in self.item().states() {
-                listbox::add(list, s.label());
+                listbox::add(list, crate::text::tr(s.label()));
             }
             listbox::set_cur_sel(list, 0);
         });
@@ -203,7 +203,10 @@ impl FontsColors {
             set_text(
                 page,
                 GROUP,
-                &format!("Settings for {} item state", state.label()),
+                &crate::text::fmt(
+                    "Settings for {} item state",
+                    &[&crate::text::tr(state.label())],
+                ),
             );
             let radio = |default: u16, custom: u16, on_custom: bool| {
                 dlg::set_checked(page, default, !on_custom);
@@ -636,12 +639,12 @@ impl Page for FontsColors {
             let items = item(page, ITEM);
             combo::reset(items);
             for i in Item::ALL {
-                combo::add(items, i.label());
+                combo::add(items, crate::text::tr(i.label()));
             }
             combo::set_cur_sel(items, 0);
             let fonts = item(page, FONT);
             combo::reset(fonts);
-            combo::add(fonts, DEFAULT);
+            combo::add(fonts, crate::text::tr(DEFAULT));
             for f in font_families() {
                 combo::add(fonts, &f);
             }

@@ -320,7 +320,7 @@ impl App {
         // has the keyboard (`menu_command`); the row menu's Cut and Copy are
         // the results' commands wherever the keyboard is, so they follow the
         // selection, as its other items do.
-        let text = if popup == self.menus.edit {
+        let text = if popup == self.menus.get().edit {
             self.text_box()
         } else {
             None
@@ -336,11 +336,11 @@ impl App {
             }
             None => selection,
         };
-        if popup == self.menus.file {
+        if popup == self.menus.get().file {
             let layout = self.layout.get();
             let shown = core::array::from_fn(|id| layout.is_shown(id));
             menu::fill_file(popup, selection, &shown);
-        } else if popup == self.menus.history {
+        } else if popup == self.menus.get().history {
             // The search on screen is listed, and stays where it is while
             // the menu is open.
             self.commit_nav();
@@ -352,7 +352,7 @@ impl App {
                 &entries,
                 current,
             );
-        } else if popup == self.menus.bookmarks {
+        } else if popup == self.menus.get().bookmarks {
             self.fill_bookmarks_menu(popup);
         }
         menu::update(popup, &self.menu_state(can_copy, can_paste));

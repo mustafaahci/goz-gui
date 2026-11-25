@@ -6,8 +6,9 @@
 use windows_sys::Win32::Foundation::SYSTEMTIME;
 use windows_sys::Win32::Globalization::{
     COMPARESTRING_RESULT, CP_ACP, CPINFO, CompareStringOrdinal, GetCPInfo, GetDateFormatEx,
-    GetLocaleInfoEx, GetTimeFormatEx, IsDBCSLeadByteEx, LCMAP_UPPERCASE, LCMapStringEx,
-    LOCALE_NAME_INVARIANT, MultiByteToWideChar, NORM_FORM, NormalizeString, WideCharToMultiByte,
+    GetLocaleInfoEx, GetTimeFormatEx, GetUserDefaultUILanguage, IsDBCSLeadByteEx, LCMAP_UPPERCASE,
+    LCMapStringEx, LOCALE_NAME_INVARIANT, MultiByteToWideChar, NORM_FORM, NormalizeString,
+    WideCharToMultiByte,
 };
 use windows_sys::Win32::UI::Shell::StrCmpLogicalW;
 
@@ -144,6 +145,13 @@ pub fn code_page_info(cp: u32) -> Option<CPINFO> {
 pub fn is_dbcs_lead_byte(cp: u32, byte: u8) -> bool {
     // SAFETY: no pointers.
     unsafe { IsDBCSLeadByteEx(cp, byte) != 0 }
+}
+
+/// The user's UI language (GetUserDefaultUILanguage): a LANGID, whose
+/// primary language is its low 10 bits (LANG_CHINESE is 0x04).
+pub fn user_ui_language() -> u16 {
+    // SAFETY: no pointers.
+    unsafe { GetUserDefaultUILanguage() }
 }
 
 /// GetLocaleInfoEx of the user's locale for `kind` into `buf`: the units

@@ -575,7 +575,7 @@ pub fn hr_text(hr: i32) -> String {
     let text = windows::core::Error::from_hresult(HRESULT(hr)).message();
     let text = text.trim();
     if text.is_empty() {
-        format!("Error 0x{:08X}", hr as u32)
+        crate::text::fmt("Error 0x{}", &[&format!("{:08X}", hr as u32)])
     } else {
         text.to_owned()
     }

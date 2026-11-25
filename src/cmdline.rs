@@ -256,12 +256,14 @@ pub fn parse(args: &[String]) -> Result<Launch, String> {
                             v.eq_ignore_ascii_case("everything")
                                 .then_some(Filter::Everything)
                         })
-                        .ok_or_else(|| format!("unknown filter: {v}"))?,
+                        .ok_or_else(|| crate::text::fmt("unknown filter: {}", &[&v]))?,
                 );
             }
             "sort" => {
                 let v = value("a sort name")?;
-                l.sort = Some(sort_by_name(&v).ok_or_else(|| format!("unknown sort: {v}"))?);
+                l.sort = Some(
+                    sort_by_name(&v).ok_or_else(|| crate::text::fmt("unknown sort: {}", &[&v]))?,
+                );
             }
             "sort-ascending" => l.dir = Some(SortDir::Asc),
             "sort-descending" => l.dir = Some(SortDir::Desc),
@@ -354,7 +356,7 @@ pub fn parse(args: &[String]) -> Result<Launch, String> {
                 l.sort = u.sort.or(l.sort);
                 l.dir = u.dir.or(l.dir);
             }
-            _ => return Err(format!("unknown switch: {arg}")),
+            _ => return Err(crate::text::fmt("unknown switch: {}", &[&arg])),
         }
     }
     if l.search.is_none() && !text.is_empty() {

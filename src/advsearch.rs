@@ -671,7 +671,10 @@ impl Dlg<'_> {
 
     fn form(&self, dlg: HWND) -> Result<Form, Problem> {
         let bad = |field, what: &str| Problem {
-            message: format!("Type the {what} size as a whole number."),
+            message: crate::text::fmt(
+                "Type the {} size as a whole number.",
+                &[&crate::text::tr(what)],
+            ),
             field,
         };
         Ok(Form {

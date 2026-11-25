@@ -192,13 +192,14 @@ pub struct NoConfig;
 impl NoConfig {
     fn reason() -> String {
         match crate::client::server() {
-            Some((server, _)) => format!(
-                "{server} cannot report or change its index settings: that takes a gozd \
-                 that lists the \"config\" feature (goz 0.7)."
+            Some((server, _)) => crate::text::fmt(
+                "{} cannot report or change its index settings: that takes a gozd that lists the \"config\" feature (goz 0.7).",
+                &[&server],
             ),
-            None => {
-                "gozd has not answered goz-gui yet, so its index settings cannot be shown.".into()
-            }
+            None => crate::text::tr(
+                "gozd has not answered goz-gui yet, so its index settings cannot be shown.",
+            )
+            .into(),
         }
     }
 }
@@ -246,7 +247,10 @@ impl IndexSettings for GozdConfig {
             .map(|(name, _)| name)
             .collect();
         if !missed.is_empty() {
-            return Err(format!("gozd kept {} as it was", missed.join(", ")));
+            return Err(crate::text::fmt(
+                "gozd kept {} as it was",
+                &[&missed.join(", ")],
+            ));
         }
         Ok("gozd's index settings were changed".into())
     }
@@ -312,7 +316,7 @@ fn run_elevated(exe: &Path, args: &str) -> Result<(), String> {
     use windows_sys::Win32::UI::WindowsAndMessaging::SW_HIDE;
     let shown = format!("{} {args}", exe.display());
     if crate::store::location::dry_run_instead("config-set", &[shown]) {
-        return Err("a dry run: goz.exe was not run".into());
+        return Err(crate::text::tr("a dry run: goz.exe was not run").into());
     }
     let file: Vec<u16> = exe.to_string_lossy().encode_utf16().collect();
     // COM for this thread (the page's own), for the rest of its life.
@@ -347,9 +351,14 @@ fn run_elevated(exe: &Path, args: &str) -> Result<(), String> {
     let done = process.wait(60_000);
     let code = process.exit_code().unwrap_or(1);
     match (done, code) {
-        (false, _) => Err("goz.exe --config set did not finish in a minute".into()),
+        (false, _) => {
+            Err(crate::text::tr("goz.exe --config set did not finish in a minute").into())
+        }
         (true, 0) => Ok(()),
-        (true, c) => Err(format!("goz.exe --config set ended with code {c}")),
+        (true, c) => Err(crate::text::fmt(
+            "goz.exe --config set ended with code {}",
+            &[&c],
+        )),
     }
 }
 

@@ -295,15 +295,17 @@ impl Advanced {
             .and_then(|i| self.rows.borrow().get(i).cloned());
         self.quietly(|| match &row {
             Some(r) => {
-                set_text(page, GROUP, &format!("Value for {}", r.key));
+                set_text(page, GROUP, &crate::text::fmt("Value for {}", &[&r.key]));
                 set_text(page, VALUE, &r.value);
                 let note = if r.read_only {
-                    "The window keeps this one: change it there (the View menu, the window's size, ...)."
-                        .to_owned()
+                    crate::text::tr(
+                        "The window keeps this one: change it there (the View menu, the window's size, ...).",
+                    )
+                    .to_owned()
                 } else {
                     match &r.default {
                         Some(d) if d.is_empty() => "Default: (empty)".to_owned(),
-                        Some(d) => format!("Default: {d}"),
+                        Some(d) => crate::text::fmt("Default: {}", &[&d]),
                         None => String::new(),
                     }
                 };

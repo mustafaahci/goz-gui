@@ -252,7 +252,9 @@ impl Dlg<'_> {
         // A themed list redraws for each item added (a few ms each): filled
         // unseen, as the dialog is not shown yet.
         win::set_redraw(actions, false);
-        for label in std::iter::once("All actions").chain(Action::ALL.iter().map(|a| a.label())) {
+        for label in std::iter::once(crate::text::tr("All actions"))
+            .chain(Action::ALL.iter().map(|a| crate::text::tr(a.label())))
+        {
             combo::add(actions, label);
         }
         combo::set_cur_sel(actions, 0);
@@ -434,7 +436,7 @@ impl Dlg<'_> {
                     crate::format::date(r.date as i64, &mut out);
                     out
                 }
-                (Some(r), 1) => r.action.label().encode_utf16().collect(),
+                (Some(r), 1) => crate::text::tr(r.action.label()).encode_utf16().collect(),
                 (Some(r), c @ 2..=5) => r.cells[(c - 2) as usize].encode_utf16().collect(),
                 _ => Vec::new(),
             }

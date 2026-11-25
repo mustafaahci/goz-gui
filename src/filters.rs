@@ -444,7 +444,7 @@ pub fn name_problem(list: &[FilterDef], name: &str, editing: Option<usize>) -> O
             .iter()
             .enumerate()
             .any(|(i, d)| Some(i) != editing && d.name.trim().eq_ignore_ascii_case(trimmed));
-    taken.then(|| format!("There is already a filter named {trimmed}."))
+    taken.then(|| crate::text::fmt("There is already a filter named {}.", &[&trimmed]))
 }
 
 /// `text` kept for the rest of the process: the names `Filter::title`
@@ -643,13 +643,17 @@ pub fn read(path: Option<PathBuf>) -> Store {
             } else {
                 "the filters start from the defaults"
             };
-            store.note = Some(format!(
-                "The filters could not be read ({why}); the file was kept as {name} and {then}"
+            store.note = Some(crate::text::fmt(
+                "The filters could not be read ({}); the file was kept as {} and {}",
+                &[&why, &name, &crate::text::tr(then)],
             ));
             store.list = backup.unwrap_or_default();
         }
         Loaded::Unreadable(why) => {
-            store.note = Some(format!("The filters could not be read: {why}"));
+            store.note = Some(crate::text::fmt(
+                "The filters could not be read: {}",
+                &[&why],
+            ));
             store.unreadable = Some(why);
         }
     }

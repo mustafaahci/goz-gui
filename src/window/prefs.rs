@@ -102,20 +102,23 @@ impl Prefs {
                             .map(|n| n.to_string_lossy().into_owned())
                             .unwrap_or_default();
                         note = Some(if backup.is_some() {
-                            format!(
-                                "The settings file could not be read ({why}); it was kept as \
-                                 {name} and its backup was used"
+                            crate::text::fmt(
+                                "The settings file could not be read ({}); it was kept as {} and its backup was used",
+                                &[&why, &name],
                             )
                         } else {
-                            format!(
-                                "The settings file could not be read ({why}); it was kept as \
-                                 {name} and the defaults were used"
+                            crate::text::fmt(
+                                "The settings file could not be read ({}); it was kept as {} and the defaults were used",
+                                &[&why, &name],
                             )
                         });
                         backup.unwrap_or_default()
                     }
                     Loaded::Unreadable(why) => {
-                        note = Some(format!("The settings file could not be read: {why}"));
+                        note = Some(crate::text::fmt(
+                            "The settings file could not be read: {}",
+                            &[&why],
+                        ));
                         Ini::default()
                     }
                 }

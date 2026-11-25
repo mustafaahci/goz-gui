@@ -14,7 +14,7 @@
 use goz_core::types::{SortDir, SortSpec};
 
 use super::{App, Options};
-use crate::bookmarks::{one_line, sort_name};
+use crate::bookmarks::one_line;
 use crate::session::Search;
 use crate::win::{self, edit};
 use crate::{dropdown, menu, searchbox};
@@ -238,7 +238,7 @@ fn sort_label(sort: SortSpec) -> String {
         SortDir::Asc => '↑',
         SortDir::Desc => '↓',
     };
-    format!("{} {arrow}", sort_name(sort.key))
+    format!("{} {arrow}", crate::bookmarks::display_sort_name(sort.key))
 }
 
 /// The History menu's label of each entry: its search (`(Empty)` for none),

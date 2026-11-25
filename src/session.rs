@@ -564,21 +564,24 @@ pub fn load(path: &Path) -> (Option<Session>, Option<String>) {
                 .unwrap_or_default();
             let session = backup.flatten();
             let note = if session.is_some() {
-                format!(
-                    "The session file could not be read ({why}); it was kept as {name} and its \
-                     backup was used"
+                crate::text::fmt(
+                    "The session file could not be read ({}); it was kept as {} and its backup was used",
+                    &[&why, &name],
                 )
             } else {
-                format!(
-                    "The session file could not be read ({why}); it was kept as {name}, and there \
-                     is no previous session"
+                crate::text::fmt(
+                    "The session file could not be read ({}); it was kept as {}, and there is no previous session",
+                    &[&why, &name],
                 )
             };
             (session, Some(note))
         }
         Loaded::Unreadable(why) => (
             None,
-            Some(format!("The session file could not be read: {why}")),
+            Some(crate::text::fmt(
+                "The session file could not be read: {}",
+                &[&why],
+            )),
         ),
     }
 }
@@ -660,8 +663,12 @@ impl SessionFile {
             return Ok(None);
         }
         let previous = previous.as_deref().filter(|_| self.backup);
-        file::write(path, text.as_bytes(), previous)
-            .map_err(|e| format!("The session could not be saved to {}: {e}", path.display()))
+        file::write(path, text.as_bytes(), previous).map_err(|e| {
+            crate::text::fmt(
+                "The session could not be saved to {}: {}",
+                &[&path.display(), &e],
+            )
+        })
     }
 }
 

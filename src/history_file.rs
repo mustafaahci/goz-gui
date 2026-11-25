@@ -192,9 +192,9 @@ fn recovered_note(moved_to: &Path, why: &str, from_backup: bool, salvaged: bool)
         (false, true) => "the searches still readable in it were kept",
         (false, false) => "the search history starts empty",
     };
-    format!(
-        "The search history could not be read ({why}); it was kept as {} and {then}",
-        name_of(moved_to)
+    crate::text::fmt(
+        "The search history could not be read ({}); it was kept as {} and {}",
+        &[&why, &name_of(moved_to), &crate::text::tr(then)],
     )
 }
 
@@ -272,7 +272,10 @@ pub fn load(path: &Path, keep: Keep, now: u64) -> (Vec<Searched>, Option<String>
         // It is left alone; writes refuse to go over it.
         Err(why) => (
             Vec::new(),
-            Some(format!("The search history could not be read: {why}")),
+            Some(crate::text::fmt(
+                "The search history could not be read: {}",
+                &[&why],
+            )),
         ),
     };
     history::prune(&mut entries, keep, now);
@@ -382,9 +385,9 @@ impl HistoryFile {
             let text = to_csv(&entries, &theirs.table);
             let previous = theirs.previous.as_deref().filter(|_| self.backup);
             let kept = file::write(path, text.as_bytes(), previous).map_err(|e| {
-                format!(
-                    "The search history could not be saved to {}: {e}",
-                    path.display()
+                crate::text::fmt(
+                    "The search history could not be saved to {}: {}",
+                    &[&path.display(), &e],
                 )
             })?;
             note = join_notes(note, kept);

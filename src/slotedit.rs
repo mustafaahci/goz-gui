@@ -306,7 +306,7 @@ impl Dlg {
             ..Default::default()
         };
         // Titled "Filename" (LVCF_TEXT).
-        lv::insert_column(list, 0, col, Some("Filename"));
+        lv::insert_column(list, 0, col, Some(crate::text::tr("Filename")));
         let dark = self.look.get().dark;
         dialog::theme_new(dlg, dark);
         // The list's subclass (it goes with the list), and files may be
@@ -378,7 +378,7 @@ impl Dlg {
         let n = self.names.borrow().len();
         let selected = lv::selected_count(Dlg::list(dlg));
         let text = if self.job.borrow().is_some() {
-            format!("Importing... {}", items_text(n))
+            crate::text::fmt("Importing... {}", &[&items_text(n)])
         } else if selected > 1 {
             format!(
                 "{} ({} selected)",
@@ -571,7 +571,10 @@ impl Dlg {
             warn(
                 dlg,
                 "Import File List",
-                &format!("The file list could not be imported:\n\n{file}\n\n{why}"),
+                &crate::text::fmt(
+                    "The file list could not be imported:\n\n{}\n\n{}",
+                    &[&file, &why],
+                ),
             );
         }
     }

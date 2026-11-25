@@ -87,7 +87,10 @@ impl App {
         let (paths, selected) = self.picked_paths();
         if paths.is_empty() {
             beep();
-            self.show_note(format!("Select the results to put in file list slot {n}"));
+            self.show_note(crate::text::fmt(
+                "Select the results to put in file list slot {}",
+                &[&n],
+            ));
             return;
         }
         let names: Vec<String> = paths.iter().map(|p| String::from_utf16_lossy(p)).collect();
@@ -96,9 +99,9 @@ impl App {
         if count < selected {
             self.note_partial(Act::Command, count, selected);
         } else {
-            self.show_note(format!(
-                "File list slot {n} holds {} (filelist{n}: finds them)",
-                crate::listedit::items_text(count)
+            self.show_note(crate::text::fmt(
+                "File list slot {} holds {} (filelist{}: finds them)",
+                &[&n, &crate::listedit::items_text(count), &n],
             ));
         }
     }
@@ -154,7 +157,7 @@ impl App {
         let text = crate::win::text(self.edit);
         let (title, names) = match term.slot {
             Some(n) => (
-                format!("Edit File List {n}"),
+                crate::text::fmt("Edit File List {}", &[&n]),
                 self.file_list_slots().get(n).to_vec(),
             ),
             None => (
@@ -192,9 +195,9 @@ impl App {
             Some(n) => {
                 let count = now.len();
                 self.put_in_slot(n, now);
-                self.show_note(format!(
-                    "File list slot {n} holds {}",
-                    crate::listedit::items_text(count)
+                self.show_note(crate::text::fmt(
+                    "File list slot {} holds {}",
+                    &[&n, &crate::listedit::items_text(count)],
                 ));
             }
             None => match slots::with_names(&text, &term, &now) {
@@ -308,9 +311,9 @@ impl App {
                 });
                 let names = match streamed {
                     crate::client::Streamed::Done(_) if paths.len() <= SAVE_MAX => Ok(paths),
-                    crate::client::Streamed::Done(_) => Err(format!(
+                    crate::client::Streamed::Done(_) => Err(crate::text::fmt(
                         "it has more than {} results",
-                        crate::format::grouped(SAVE_MAX as u64)
+                        &[&crate::format::grouped(SAVE_MAX as u64)],
                     )),
                     crate::client::Streamed::Stopped => return,
                     crate::client::Streamed::Failed(f) => Err(match f {
@@ -357,13 +360,16 @@ impl App {
             .saved
             .iter()
             .map(|&(n, count)| {
-                format!(
-                    "save-filelist{n}: saved {} in file list slot {n}",
-                    crate::listedit::items_text(count)
+                crate::text::fmt(
+                    "save-filelist{}: saved {} in file list slot {}",
+                    &[&n, &crate::listedit::items_text(count), &n],
                 )
             })
             .collect();
-        self.show_note(format!("{} (before new-search:)", said.join("; ")));
+        self.show_note(crate::text::fmt(
+            "{} (before new-search:)",
+            &[&said.join("; ")],
+        ));
     }
 
     /// W7: a `save-filelistN:` search's results were read: they go in its

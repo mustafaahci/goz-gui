@@ -454,7 +454,7 @@ impl Editor {
                 ..Default::default()
             };
             // The title goes in as the column's text (LVCF_TEXT).
-            lv::insert_column(list, i as i32, col, Some(title));
+            lv::insert_column(list, i as i32, col, Some(crate::text::tr(title)));
         }
         let bar = menu_bar(&[
             (
@@ -755,9 +755,12 @@ impl Editor {
                 *self.job.borrow_mut() = Some(job);
                 *self.opening.borrow_mut() = opening;
                 self.doing.set(doing);
-                self.set_status(dlg, &format!("{}...", doing.verb()));
+                self.set_status(
+                    dlg,
+                    &crate::text::fmt("{}...", &[&crate::text::tr(doing.verb())]),
+                );
             }
-            Err(e) => self.say(dlg, &format!("Could not start: {e}")),
+            Err(e) => self.say(dlg, &crate::text::fmt("Could not start: {}", &[&e])),
         }
     }
 
@@ -832,9 +835,9 @@ impl Editor {
             self.show_count(dlg);
             self.say(
                 dlg,
-                &format!(
-                    "The file list could not be imported:\n\n{}\n\n{why}",
-                    path.display()
+                &crate::text::fmt(
+                    "The file list could not be imported:\n\n{}\n\n{}",
+                    &[&path.display(), &why],
                 ),
             );
             return;
@@ -842,11 +845,14 @@ impl Editor {
         if doing == Doing::Reading {
             self.show_title(dlg);
             let n = found.seen.saturating_sub(found.unreadable);
-            let mut text = format!("Read extended information for {}", items_text(n as usize));
+            let mut text = crate::text::fmt(
+                "Read extended information for {}",
+                &[&items_text(n as usize)],
+            );
             if found.unreadable > 0 {
-                text.push_str(&format!(
+                text.push_str(&crate::text::fmt(
                     "; {} not there now",
-                    items_text(found.unreadable as usize)
+                    &[&items_text(found.unreadable as usize)],
                 ));
             }
             if found.stopped {
@@ -862,9 +868,9 @@ impl Editor {
                     self.show_rows(dlg, false);
                     self.say(
                         dlg,
-                        &format!(
-                            "The file list could not be opened:\n\n{}\n\n{why}",
-                            path.display()
+                        &crate::text::fmt(
+                            "The file list could not be opened:\n\n{}\n\n{}",
+                            &[&path.display(), &why],
                         ),
                     );
                 }
@@ -905,7 +911,7 @@ impl Editor {
             );
         } else if found.stopped {
             let n = self.entries.borrow().len();
-            self.set_status(dlg, &format!("Stopped: {}", items_text(n)));
+            self.set_status(dlg, &crate::text::fmt("Stopped: {}", &[&items_text(n)]));
         }
     }
 
@@ -948,7 +954,7 @@ impl Editor {
         } else {
             msgbox::show(
                 dlg,
-                &format!("Save changes to {}?", self.name()),
+                &crate::text::fmt("Save changes to {}?", &[&self.name()]),
                 TITLE,
                 MB_YESNOCANCEL | MB_ICONQUESTION,
             )
@@ -1034,9 +1040,12 @@ impl Editor {
         match Saving::start(entries, path, self.changes.get(), dlg as usize, WM_SAVED) {
             Ok(s) => {
                 *self.saving.borrow_mut() = Some(s);
-                self.set_status(dlg, "Saving...");
+                self.set_status(dlg, crate::text::tr("Saving..."));
             }
-            Err(e) => self.say(dlg, &format!("The file list could not be saved: {e}")),
+            Err(e) => self.say(
+                dlg,
+                &crate::text::fmt("The file list could not be saved: {}", &[&e]),
+            ),
         }
     }
 
@@ -1055,13 +1064,16 @@ impl Editor {
                         .file_name()
                         .map(|n| n.to_string_lossy().into_owned())
                         .unwrap_or_default();
-                    self.set_status(dlg, &format!("Exported {} to {name}", items_text(s.rows)));
+                    self.set_status(
+                        dlg,
+                        &crate::text::fmt("Exported {} to {}", &[&items_text(s.rows), &name]),
+                    );
                 }
                 Err(why) => self.say(
                     dlg,
-                    &format!(
-                        "The file list could not be exported:\n\n{}\n\n{why}",
-                        s.path.display()
+                    &crate::text::fmt(
+                        "The file list could not be exported:\n\n{}\n\n{}",
+                        &[&s.path.display(), &why],
                     ),
                 ),
             }
@@ -1078,7 +1090,10 @@ impl Editor {
                 self.saved.set(s.generation);
                 self.show_title(dlg);
                 let name = self.name();
-                self.set_status(dlg, &format!("Saved {} to {name}", items_text(s.rows)));
+                self.set_status(
+                    dlg,
+                    &crate::text::fmt("Saved {} to {}", &[&items_text(s.rows), &name]),
+                );
                 match after {
                     Some(After::New) => self.new_list(dlg),
                     Some(After::Open) => self.open_list(dlg),
@@ -1091,9 +1106,9 @@ impl Editor {
                 self.show_count(dlg);
                 self.say(
                     dlg,
-                    &format!(
-                        "The file list could not be saved:\n\n{}\n\n{why}",
-                        s.path.display()
+                    &crate::text::fmt(
+                        "The file list could not be saved:\n\n{}\n\n{}",
+                        &[&s.path.display(), &why],
                     ),
                 );
             }
@@ -1371,9 +1386,12 @@ impl Editor {
         match Saving::export(entries, path, format, dlg as usize, WM_SAVED) {
             Ok(s) => {
                 *self.saving.borrow_mut() = Some(s);
-                self.set_status(dlg, "Exporting...");
+                self.set_status(dlg, crate::text::tr("Exporting..."));
             }
-            Err(e) => self.say(dlg, &format!("The file list could not be exported: {e}")),
+            Err(e) => self.say(
+                dlg,
+                &crate::text::fmt("The file list could not be exported: {}", &[&e]),
+            ),
         }
     }
 
@@ -1389,7 +1407,10 @@ impl Editor {
         let roots = super::roots(&self.entries.borrow());
         if roots.is_empty() {
             beep();
-            self.set_status(dlg, "Nothing to update: the list holds no folder");
+            self.set_status(
+                dlg,
+                crate::text::tr("Nothing to update: the list holds no folder"),
+            );
             return;
         }
         let paths: Vec<String> = roots.iter().map(|(p, _)| p.clone()).collect();

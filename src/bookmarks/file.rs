@@ -37,9 +37,9 @@ fn recovered_note(moved_to: &Path, why: &str, from_backup: bool) -> String {
     } else {
         "the bookmarks start empty"
     };
-    format!(
-        "The bookmarks could not be read ({why}); the file was kept as {} and {then}",
-        name_of(moved_to)
+    crate::text::fmt(
+        "The bookmarks could not be read ({}); the file was kept as {} and {}",
+        &[&why, &name_of(moved_to), &crate::text::tr(then)],
     )
 }
 
@@ -80,7 +80,10 @@ fn read(path: &Path, base: &Bookmarks) -> Read {
             ..none(backup.unwrap_or_default())
         },
         Loaded::Unreadable(why) => Read {
-            note: Some(format!("The bookmarks could not be read: {why}")),
+            note: Some(crate::text::fmt(
+                "The bookmarks could not be read: {}",
+                &[&why],
+            )),
             unreadable: Some(why),
             ..none(base.clone())
         },
@@ -279,9 +282,9 @@ impl BookmarkFile {
             let text = result.to_csv();
             let previous = theirs.previous.as_deref().filter(|_| self.backup);
             let kept = file::write(path, text.as_bytes(), previous).map_err(|e| {
-                format!(
-                    "The bookmarks could not be saved to {}: {e}",
-                    path.display()
+                crate::text::fmt(
+                    "The bookmarks could not be saved to {}: {}",
+                    &[&path.display(), &e],
                 )
             })?;
             note = join_notes(note, kept);

@@ -191,6 +191,25 @@ impl App {
         self.settings_changed();
     }
 
+    /// The interface's language as the settings have it (Options > General).
+    pub fn language(&self) -> crate::text::Lang {
+        self.prefs.borrow().base.language
+    }
+
+    /// Options > General's Language: kept in the settings, and put in place
+    /// at once (the window's text is made again in it).
+    pub fn set_language(&self, lang: crate::text::Lang) {
+        let before = crate::text::lang();
+        if self.language() != lang {
+            self.prefs.borrow_mut().base.language = lang;
+            self.settings_changed();
+        }
+        crate::text::set(lang);
+        if crate::text::lang() != before {
+            self.relanguage();
+        }
+    }
+
     /// Changes the tray and hotkey settings as `change` says (the UI and
     /// Keyboard pages each have some of them) and puts them in place.
     fn change_background(&self, change: impl FnOnce(&mut Background), problems: &mut Vec<String>) {
@@ -202,9 +221,9 @@ impl App {
         let taken = self.apply_background(b);
         self.prefs.borrow_mut().base.background = b;
         if !taken.is_empty() {
-            problems.push(format!(
+            problems.push(crate::text::fmt(
                 "Another program already uses the {} hotkey",
-                taken.join(" and ")
+                &[&taken.join(" and ")],
             ));
         }
     }

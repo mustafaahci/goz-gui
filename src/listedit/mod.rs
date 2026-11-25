@@ -645,11 +645,13 @@ pub fn pasted_names(text: &str) -> Vec<String> {
 
 /// How many items, as the status bar says it.
 pub fn items_text(n: usize) -> String {
-    if n == 1 {
-        "1 item".to_owned()
-    } else {
-        format!("{} items", crate::format::grouped(n as u64))
-    }
+    crate::text::fmt(
+        "{} {}",
+        &[
+            &crate::format::grouped(n as u64),
+            &crate::text::tr(if n == 1 { "item" } else { "items" }),
+        ],
+    )
 }
 
 #[cfg(test)]

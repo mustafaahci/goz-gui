@@ -102,6 +102,13 @@ impl Fonts {
                 // Points at the DPI; Zoom scales it after.
                 lf.lfHeight = -(((spec.size * dpi + 36) / 72).max(1) as i32);
             }
+            // Chinese text in the message font: Windows' own face for the
+            // language, which has the glyphs and reads well at UI sizes.
+            if let Some(face) = crate::text::message_face() {
+                let face: Vec<u16> = face.encode_utf16().take(31).collect();
+                lf.lfFaceName = [0; 32];
+                lf.lfFaceName[..face.len()].copy_from_slice(&face);
+            }
         })
     }
 }
@@ -289,7 +296,7 @@ impl App {
     }
 
     /// The jump list's entries: recent searches, then the bookmarks.
-    fn jump_list_now(&self) {
+    pub(super) fn jump_list_now(&self) {
         let max = crate::jumplist::MAX_ITEMS;
         let searches: Vec<String> = if self.prefs.borrow().base.history.search_enabled {
             self.search_history
