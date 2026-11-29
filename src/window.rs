@@ -622,16 +622,14 @@ fn new_window_on_start(l: &crate::cmdline::Launch) -> bool {
 
 pub fn run() -> i32 {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    // The language first: what the command line gets wrong is said in it.
+    prefs::set_start_language();
     let launch = match crate::cmdline::parse(&args) {
         Ok(l) => l,
         Err(why) => {
             crate::msgbox::show(
                 core::ptr::null_mut(),
-                &format!(
-                    "{why}
-
-See Help > Search Syntax and the README for goz-gui's switches."
-                ),
+                &crate::cmdline::start_error(&why),
                 "goz-gui",
                 MB_OK | MB_ICONWARNING,
             );

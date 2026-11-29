@@ -58,6 +58,29 @@ pub(super) fn report_result(hwnd: usize, result: Result<Option<String>, String>)
     }
 }
 
+/// Puts the interface in the language the settings name before anything
+/// is said: what a start shows before [`Prefs::load`] (an error in its
+/// command line) is in the user's language too. The command line never
+/// moves the data folder (`GOZ_GUI_DATA_DIR`, a portable `goz-gui.ini` or
+/// AppData decide it), so the file is the one `Prefs::load` reads. It is
+/// only read here, with no lock and no recovery: a second start that hands
+/// its command line over leaves the file to the goz-gui running.
+pub(super) fn set_start_language() {
+    let bytes = location::data_file(SETTINGS_FILE).and_then(|path| std::fs::read(path).ok());
+    crate::text::set(start_language(bytes.as_deref()));
+}
+
+/// The language the settings file's `bytes` name, as [`Settings`] reads
+/// it: the system's when there is no file or it cannot be read (the full
+/// read, which may recover the file from its backup, sets it again).
+fn start_language(bytes: Option<&[u8]>) -> crate::text::Lang {
+    bytes
+        .and_then(|b| Ini::parse(b).ok())
+        .map_or(crate::text::Lang::System, |ini| {
+            Settings::from_ini(&ini).language
+        })
+}
+
 pub(super) struct Prefs {
     /// The settings as read: the ones the window does not change, and the
     /// fixed Home values.
@@ -406,5 +429,44 @@ mod tests {
         assert_eq!(retry_delay(10_000, Some(ms(1600))), 20_000);
         assert_eq!(retry_delay(40_000, Some(ms(5))), 60_000);
         assert_eq!(retry_delay(60_000, Some(ms(5))), 60_000);
+    }
+
+    #[test]
+    fn a_start_speaks_the_language_the_settings_name() {
+        use crate::text::Lang;
+        let lang = |text: &str| start_language(Some(text.as_bytes()));
+        assert_eq!(
+            lang(
+                "language=2052
+"
+            ),
+            Lang::ZhCn
+        );
+        assert_eq!(
+            lang(
+                "theme=2
+language=1033
+"
+            ),
+            Lang::En
+        );
+        assert_eq!(
+            lang(
+                "language=0
+"
+            ),
+            Lang::System
+        );
+        // No language saved, or no settings file: the system's.
+        assert_eq!(
+            lang(
+                "theme=2
+"
+            ),
+            Lang::System
+        );
+        assert_eq!(start_language(None), Lang::System);
+        // A file cut short (NULs) is left to the full read to recover.
+        assert_eq!(lang("language=2052  "), Lang::System);
     }
 }
