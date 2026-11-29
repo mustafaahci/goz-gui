@@ -664,9 +664,6 @@ See Help > Search Syntax and the README for goz-gui's switches."
         return 0;
     }
     let prefs = prefs::Prefs::load();
-    // The interface's language, before the menus and any window's text are
-    // made.
-    crate::text::init(prefs.base.language);
     // Wave 4 (G2): the UI scale for everything made from here on, and the
     // instance's own AppUserModelID before its first window.
     crate::custom::set_ui_dpi(prefs.base.custom.dpi);
@@ -1398,6 +1395,7 @@ impl App {
             strip.relanguage(self);
         }
         crate::syntax::relanguage();
+        crate::listedit::ui::relanguage();
         self.jump_list_now();
         // The face follows the language (Chinese in Microsoft YaHei UI).
         self.refont();

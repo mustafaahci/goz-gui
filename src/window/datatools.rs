@@ -623,7 +623,7 @@ impl App {
             let mut items: Vec<Item<'_>> = labels
                 .iter()
                 .enumerate()
-                .map(|(i, l)| Item::Cmd(cmd::RECENT_FIRST + i as u16, l))
+                .map(|(i, l)| Item::RawCmd(cmd::RECENT_FIRST + i as u16, l))
                 .collect();
             items.push(Item::Sep);
             items.push(Item::Cmd(

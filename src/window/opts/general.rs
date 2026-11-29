@@ -120,7 +120,7 @@ impl Page for General {
         for item in &ITEMS {
             let on = checked(page, item.id);
             if on != (item.has)() && !(item.set)(on) {
-                problems.push(item.failed.into());
+                problems.push(crate::text::tr(item.failed).into());
             }
         }
     }

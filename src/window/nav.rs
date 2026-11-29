@@ -261,15 +261,13 @@ fn entry_labels(entries: &[&NavState]) -> Vec<String> {
                 parts.push(sort_label(o.sort));
             }
             if o.match_case && same.iter().any(|s| !s.opts.match_case) {
-                parts.push("Match Case".to_owned());
+                parts.push(crate::text::tr("Match Case").to_owned());
             }
             if o.match_path && same.iter().any(|s| !s.opts.match_path) {
-                parts.push("Match Path".to_owned());
+                parts.push(crate::text::tr("Match Path").to_owned());
             }
-            if let Some(name) = o.filter.name()
-                && same.iter().any(|s| s.opts.filter != o.filter)
-            {
-                parts.push(name.to_owned());
+            if o.filter.name().is_some() && same.iter().any(|s| s.opts.filter != o.filter) {
+                parts.push(o.filter.display_title().to_owned());
             }
             if let Some(folder) = &e.folder
                 && same.iter().any(|s| s.folder != e.folder)
@@ -277,7 +275,7 @@ fn entry_labels(entries: &[&NavState]) -> Vec<String> {
                 parts.push(folder.clone());
             }
             let text = if e.text.is_empty() {
-                "(Empty)"
+                crate::text::tr("(Empty)")
             } else {
                 &e.text
             };
@@ -432,7 +430,7 @@ mod tests {
                 "*.exe  (Size ↓, Match Case)",
                 "notes",
                 "(Empty)  (Audio)",
-                "(Empty)",
+                crate::text::tr("(Empty)"),
             ]
         );
         // Alone, or the same search with the same options: the search only.

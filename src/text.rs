@@ -79,7 +79,7 @@ impl Lang {
 /// in English, as the strings they read were written.
 static CURRENT: AtomicU8 = AtomicU8::new(0);
 
-/// The language the interface is in now (English before [`init`], and in
+/// The language the interface is in now (English before [`set`], and in
 /// tests, which read the English strings).
 pub fn lang() -> Lang {
     if CURRENT.load(Ordering::Relaxed) == 1 {
@@ -102,20 +102,15 @@ pub fn message_face() -> Option<&'static str> {
 }
 
 /// Sets the interface's language from the settings' `language` value: the
-/// system's own when it says `System` (`GOZ_GUI_LANG`, the test hook,
-/// names one instead). Called as goz-gui starts, before any window.
-pub fn init(setting: Lang) {
-    set(hook().unwrap_or(setting));
-}
-
-/// Sets the interface's language now (Options > General).
+/// system's own when it says `System`. The `GOZ_GUI_LANG` test override
+/// takes precedence both at startup and when settings change.
 pub fn set(setting: Lang) {
     let system = if system_is_chinese() {
         Lang::ZhCn
     } else {
         Lang::En
     };
-    let lang = setting.resolved(system);
+    let lang = hook().unwrap_or(setting).resolved(system);
     CURRENT.store(u8::from(lang == Lang::ZhCn), Ordering::Relaxed);
 }
 
@@ -158,8 +153,8 @@ pub fn tr_in(lang: Lang, text: &str) -> &str {
 
 /// A menu item's label in the interface's language: the text before its
 /// tab (the shortcut after it, `Ctrl+X`, stays as it is).
-pub fn menu_label(text: &str) -> String {
-    if lang() != Lang::ZhCn {
+pub fn menu_label(lang: Lang, text: &str) -> String {
+    if lang != Lang::ZhCn {
         return text.to_owned();
     }
     match text.split_once('\t') {
@@ -167,7 +162,7 @@ pub fn menu_label(text: &str) -> String {
             Some(zh) => format!("{zh}\t{shortcut}"),
             None => text.to_owned(),
         },
-        None => tr(text).to_owned(),
+        None => tr_in(lang, text).to_owned(),
     }
 }
 
@@ -234,8 +229,8 @@ mod tests {
 
     #[test]
     fn a_menu_label_keeps_its_shortcut() {
-        // The language is English in tests: the label comes back as it is.
-        assert_eq!(menu_label("&Open\tCtrl+O"), "&Open\tCtrl+O");
+        assert_eq!(menu_label(Lang::En, "&Open\tCtrl+O"), "&Open\tCtrl+O");
+        assert_eq!(menu_label(Lang::ZhCn, "&Open\tCtrl+O"), "打开(&O)\tCtrl+O");
     }
 
     #[test]

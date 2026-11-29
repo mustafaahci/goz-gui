@@ -21,8 +21,8 @@ use windows_sys::Win32::System::SystemServices::{SS_LEFT, SS_OWNERDRAW};
 use windows_sys::Win32::UI::Controls::DRAWITEMSTRUCT;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     BN_CLICKED, BS_AUTOCHECKBOX, BS_AUTORADIOBUTTON, BS_GROUPBOX, CB_ERR, CBN_EDITCHANGE,
-    CBN_SELCHANGE, CBS_DROPDOWN, CBS_DROPDOWNLIST, CBS_SORT, LBN_SELCHANGE, LBS_NOINTEGRALHEIGHT,
-    LBS_NOTIFY, WM_COMMAND, WM_DRAWITEM, WS_BORDER, WS_GROUP, WS_TABSTOP, WS_VSCROLL,
+    CBN_SELCHANGE, CBS_DROPDOWN, CBS_DROPDOWNLIST, LBN_SELCHANGE, LBS_NOINTEGRALHEIGHT, LBS_NOTIFY,
+    WM_COMMAND, WM_DRAWITEM, WS_BORDER, WS_GROUP, WS_TABSTOP, WS_VSCROLL,
 };
 
 use crate::colors::{Accent, AccentMode, Colors, FontSpec, Item, Look, SIZES, State, Weight};
@@ -170,19 +170,16 @@ impl FontsColors {
         let has_accent = item.has_accent();
         let has_bold = item.has_bold(state);
         self.quietly(|| {
-            let face = if font.face.is_empty() {
-                DEFAULT.to_owned()
-            } else {
-                font.face.clone()
-            };
             let fonts = dlg::item(page, FONT);
-            if win::combo::select_string(fonts, -1, &face) == CB_ERR {
+            if font.face.is_empty() {
+                combo::set_cur_sel(fonts, 0);
+            } else if combo::select_string(fonts, -1, &font.face) == CB_ERR {
                 // A face this system has not: listed so it shows.
-                combo::add(fonts, &face);
-                win::combo::select_string(fonts, -1, &face);
+                let index = combo::add(fonts, &font.face);
+                combo::set_cur_sel(fonts, index);
             }
             let size = if font.size == 0 {
-                DEFAULT.to_owned()
+                crate::text::tr(DEFAULT).to_owned()
             } else {
                 font.size.to_string()
             };
@@ -400,7 +397,7 @@ fn font_families() -> Vec<String> {
 /// A Size box's text as a size: 0 for the default; `None` if it is none.
 pub fn size_of_text(t: &str) -> Option<u32> {
     let t = t.trim();
-    if t.is_empty() || t.eq_ignore_ascii_case(DEFAULT) {
+    if t.is_empty() || t.eq_ignore_ascii_case(DEFAULT) || t == crate::text::tr(DEFAULT) {
         return Some(0);
     }
     t.parse::<u32>().ok().filter(|n| (1..=200).contains(n))
@@ -452,7 +449,7 @@ impl Page for FontsColors {
                 Class::Named("COMBOBOX"),
                 "",
                 FONT,
-                WS_TABSTOP | WS_VSCROLL | (CBS_DROPDOWNLIST | CBS_SORT) as u32,
+                WS_TABSTOP | WS_VSCROLL | CBS_DROPDOWNLIST as u32,
                 0,
                 (40, 0, 140, 140),
             )
@@ -650,7 +647,7 @@ impl Page for FontsColors {
             }
             let sizes = item(page, SIZE);
             combo::reset(sizes);
-            combo::add(sizes, DEFAULT);
+            combo::add(sizes, crate::text::tr(DEFAULT));
             for s in SIZES {
                 combo::add(sizes, &s.to_string());
             }
@@ -734,10 +731,16 @@ impl Page for FontsColors {
                 Some(0)
             }
             (FONT, CBN_SELCHANGE) => {
-                let face = combo_text(page, FONT);
-                self.set_font(page, |f| {
-                    f.face = if face == DEFAULT { String::new() } else { face };
-                });
+                let fonts = item(page, FONT);
+                let index = combo::cur_sel(fonts);
+                if index >= 0 {
+                    let face = if index == 0 {
+                        String::new()
+                    } else {
+                        combo::text(fonts, index)
+                    };
+                    self.set_font(page, |f| f.face = face);
+                }
                 None
             }
             (SIZE, CBN_SELCHANGE) => {

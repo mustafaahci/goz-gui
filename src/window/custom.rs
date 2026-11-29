@@ -92,8 +92,13 @@ impl Fonts {
     /// and 0 size are the message font's).
     pub fn with(dpi: u32, zoom: u32, spec: &FontSpec) -> Fonts {
         Fonts::make(dpi, zoom, |lf| {
-            if !spec.face.is_empty() {
-                let face: Vec<u16> = spec.face.encode_utf16().take(31).collect();
+            let face = if spec.face.is_empty() {
+                crate::text::message_face()
+            } else {
+                Some(spec.face.as_str())
+            };
+            if let Some(face) = face {
+                let face: Vec<u16> = face.encode_utf16().take(31).collect();
                 lf.lfFaceName = [0; 32];
                 lf.lfFaceName[..face.len()].copy_from_slice(&face);
                 lf.lfCharSet = 1; // DEFAULT_CHARSET
@@ -101,13 +106,6 @@ impl Fonts {
             if spec.size > 0 {
                 // Points at the DPI; Zoom scales it after.
                 lf.lfHeight = -(((spec.size * dpi + 36) / 72).max(1) as i32);
-            }
-            // Chinese text in the message font: Windows' own face for the
-            // language, which has the glyphs and reads well at UI sizes.
-            if let Some(face) = crate::text::message_face() {
-                let face: Vec<u16> = face.encode_utf16().take(31).collect();
-                lf.lfFaceName = [0; 32];
-                lf.lfFaceName[..face.len()].copy_from_slice(&face);
             }
         })
     }

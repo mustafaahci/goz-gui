@@ -115,10 +115,14 @@ impl App {
             b.docks = old.docks;
             b.places = old.places.clone();
             b.options_page = old.options_page.clone();
+            b.language = old.language;
             b.ui = old.ui;
             b.background = old.background;
             b.custom = old.custom.clone();
             self.prefs.borrow_mut().base = b;
+        }
+        if new.language != old.language {
+            self.set_language(new.language);
         }
         if new.theme != self.theme_mode() {
             self.set_theme_mode(new.theme);
@@ -154,6 +158,7 @@ impl App {
         }
         // Keys read only as goz-gui starts (or as their feature next opens).
         let live: std::collections::BTreeSet<String> = [
+            "language",
             "theme",
             "ontop",
             "status_bar_visible",

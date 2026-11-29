@@ -248,7 +248,7 @@ pub fn pick_folder(owner: HWND, start: &str) -> Option<String> {
         let start: Vec<u16> = start.encode_utf16().collect();
         dialog.set_folder(&start);
     }
-    dialog.set_title("Select a folder");
+    dialog.set_title(crate::text::tr("Select a folder"));
     if !dialog.show(owner) {
         return None;
     }

@@ -108,7 +108,10 @@ impl Filter {
     /// interface's language, a user's own as it was typed. A file keeps
     /// `title`.
     pub fn display_title(self) -> &'static str {
-        crate::text::tr(self.title())
+        match self {
+            Filter::Custom(_) => self.title(),
+            _ => crate::text::tr(self.title()),
+        }
     }
 
     /// The filter named `title`, in any case: a built-in one, else one of

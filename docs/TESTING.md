@@ -22,6 +22,7 @@ These environment variables keep a test run away from the user's own files and d
 
 | Variable | Effect |
 | --- | --- |
+| `GOZ_GUI_LANG=en\|zh-CN\|system` | Overrides the saved interface language for the process, including when applying changes in Options. |
 | `GOZ_GUI_DATA_DIR` | The data folder to use instead of `%APPDATA%\goz-gui` (or the portable folder). Give every test run a fresh folder. |
 | `GOZ_GUI_DRY_RUN=1` | Open, Open Path, Run as administrator, Properties, the Help links and the goz service commands do nothing but append one line each to `dry-run.log` in the data folder: the verb (`open`, `open-path`, `run-as`, `properties`, `url`, `service-start`, `service-stop`, `service-restart`) and the paths, tab-separated. A dry-run open still counts in the run history. |
 | `GOZ_GUI_NEW_WINDOW_HIDDEN=1` | File → New Window (and the tray's new window) starts its goz-gui hidden (it inherits the variable, and the test data folder), so nothing shows on the desktop. |

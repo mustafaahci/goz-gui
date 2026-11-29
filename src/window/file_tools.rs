@@ -97,7 +97,8 @@ impl Tools {
 fn set_item(menu: HMENU, id: u16, text: &str, enabled: bool) {
     let state = if enabled { MFS_ENABLED } else { MFS_GRAYED };
     // By command; Windows copies the text.
-    win::menu::set_item(menu, By::Command(u32::from(id)), Some(text), Some(state));
+    let label = crate::text::menu_label(crate::text::lang(), text);
+    win::menu::set_item(menu, By::Command(u32::from(id)), Some(&label), Some(state));
 }
 
 fn beep() {

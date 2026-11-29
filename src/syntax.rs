@@ -398,18 +398,18 @@ const ZH_OLDER_GOZD: &[(&str, &str)] = &[
 
 const ZH_IN_GOZ_GUI: &[(&str, &str)] = &[
     (
-        "File > Open File List...",
+        "文件 > 打开文件列表...",
         "改为搜索文件列表而不是索引，可使用上面的语法，但 child:、descendant:、sibling: 及其同类、相关条目的计数和 total-child-size: 除外（文件列表没有文件夹树）；dc: 和 attrib: 读取列表的创建日期和属性",
     ),
     (
         "content:abc",
         "由 goz-gui 在你的账户下读取，而不是 gozd；搜索中任意位置最多 3 个内容词项（OR 中、! 之后也可以），按 Esc 停止",
     ),
-    ("Search > Match Case", "匹配大小写，如同 case:"),
-    ("Search > Match Path", "匹配完整路径，如同 matchpath:"),
+    ("搜索 > 匹配大小写", "匹配大小写，如同 case:"),
+    ("搜索 > 匹配路径", "匹配完整路径，如同 matchpath:"),
     (
-        "Search > Audio, ...",
-        "仅显示具有该筛选器扩展名的文件，如同 ext:；Folder 仅保留文件夹。筛选器和搜索文本必须同时匹配",
+        "搜索 > 音频等",
+        "仅显示具有该筛选器扩展名的文件，如同 ext:；“文件夹”仅保留文件夹。筛选器和搜索文本必须同时匹配",
     ),
     (
         "Ctrl+1, 2, 3, 6",
@@ -895,7 +895,7 @@ mod tests {
             for usage in ["report|pdf", "!draft", "<a b>|c", "ww:TEXT", "len:>40"] {
                 assert!(text.contains(usage), "{boolean}: {usage}");
             }
-            assert!(text.contains("File > Open File List..."));
+            assert!(text.contains("文件 > 打开文件列表..."));
             assert!(
                 text.lines().all(|l| columns(l) <= 78),
                 "{boolean}: a line is too wide"

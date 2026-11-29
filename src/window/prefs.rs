@@ -80,7 +80,7 @@ impl Prefs {
     /// Reads the settings file (before the window exists: it is small).
     pub fn load() -> Prefs {
         let path = location::data_file(SETTINGS_FILE);
-        let mut note = None;
+        let mut recovery = None;
         let ini = match &path {
             None => Ini::default(),
             Some(path) => {
@@ -101,30 +101,28 @@ impl Prefs {
                             .file_name()
                             .map(|n| n.to_string_lossy().into_owned())
                             .unwrap_or_default();
-                        note = Some(if backup.is_some() {
-                            crate::text::fmt(
-                                "The settings file could not be read ({}); it was kept as {} and its backup was used",
-                                &[&why, &name],
-                            )
+                        let message = if backup.is_some() {
+                            "The settings file could not be read ({}); it was kept as {} and its backup was used"
                         } else {
-                            crate::text::fmt(
-                                "The settings file could not be read ({}); it was kept as {} and the defaults were used",
-                                &[&why, &name],
-                            )
-                        });
+                            "The settings file could not be read ({}); it was kept as {} and the defaults were used"
+                        };
+                        recovery = Some((message, why, Some(name)));
                         backup.unwrap_or_default()
                     }
                     Loaded::Unreadable(why) => {
-                        note = Some(crate::text::fmt(
-                            "The settings file could not be read: {}",
-                            &[&why],
-                        ));
+                        recovery = Some(("The settings file could not be read: {}", why, None));
                         Ini::default()
                     }
                 }
             }
         };
         let base = Settings::from_ini(&ini);
+        // A recovered backup can supply the language for its own notification.
+        crate::text::set(base.language);
+        let note = recovery.map(|(template, why, name)| match name {
+            Some(name) => crate::text::fmt(template, &[&why, &name]),
+            None => crate::text::fmt(template, &[&why]),
+        });
         // What the file holds, as written: a value read differently (a
         // width of 0 read as the default, a number out of range) differs
         // from the window's, so the next write puts the corrected one back.

@@ -288,7 +288,7 @@ impl TabStrip {
             bottom: m.bottom,
         };
         if text_rc.right > text_rc.left {
-            let text: Vec<u16> = crate::text::tr(title).encode_utf16().collect();
+            let text: Vec<u16> = title.encode_utf16().collect();
             let state = if selected {
                 ColorState::Selected
             } else {

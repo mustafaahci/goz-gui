@@ -445,7 +445,7 @@ impl App {
             let mut items: Vec<Item<'_>> = labels
                 .iter()
                 .enumerate()
-                .map(|(i, l)| Item::Cmd(tabs::CLOSED_TAB_FIRST + i as u16, l))
+                .map(|(i, l)| Item::RawCmd(tabs::CLOSED_TAB_FIRST + i as u16, l))
                 .collect();
             items.push(Item::Sep);
             items.push(Item::Cmd(tabs::REOPEN_ALL_TABS, "Reopen &All Tabs"));
@@ -548,7 +548,7 @@ impl App {
         let items: Vec<Item<'_>> = labels
             .iter()
             .enumerate()
-            .map(|(i, l)| Item::Radio(overflow_id(i), l))
+            .map(|(i, l)| Item::RawRadio(overflow_id(i), l))
             .collect();
         let m = menu::submenu(&items);
         menu::check_item(m, overflow_id(current), true);

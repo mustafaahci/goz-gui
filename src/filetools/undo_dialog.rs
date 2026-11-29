@@ -98,7 +98,7 @@ pub fn rows(records: &[Record]) -> Vec<Row> {
         for (i, it) in rec.items.iter().enumerate() {
             let (new_name, new_path) = match rec.action {
                 // Its place in the Recycle Bin is the bin's own business.
-                Action::Delete => (String::new(), "Recycle Bin".to_owned()),
+                Action::Delete => (String::new(), crate::text::tr("Recycle Bin").to_owned()),
                 _ => (name(&it.to), folder(&it.to)),
             };
             out.push(Row {
@@ -138,7 +138,7 @@ pub fn view(
         let (a, b) = (&all[x], &all[y]);
         let order = match column {
             0 => a.date.cmp(&b.date),
-            1 => a.action.label().cmp(b.action.label()),
+            1 => crate::text::tr(a.action.label()).cmp(crate::text::tr(b.action.label())),
             c => {
                 let c = usize::from(c - 2).min(3);
                 a.cells[c].to_lowercase().cmp(&b.cells[c].to_lowercase())

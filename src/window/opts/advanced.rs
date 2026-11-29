@@ -304,7 +304,7 @@ impl Advanced {
                     .to_owned()
                 } else {
                     match &r.default {
-                        Some(d) if d.is_empty() => "Default: (empty)".to_owned(),
+                        Some(d) if d.is_empty() => crate::text::tr("Default: (empty)").to_owned(),
                         Some(d) => crate::text::fmt("Default: {}", &[&d]),
                         None => String::new(),
                     }
@@ -312,7 +312,7 @@ impl Advanced {
                 set_text(page, NOTE, &note);
             }
             None => {
-                set_text(page, GROUP, "Value");
+                set_text(page, GROUP, crate::text::tr("Value"));
                 set_text(page, VALUE, "");
                 set_text(page, NOTE, "");
             }
@@ -451,7 +451,7 @@ impl Page for Advanced {
                 cx: width,
                 ..Default::default()
             };
-            lv::insert_column(list, i as i32, col, Some(name));
+            lv::insert_column(list, i as i32, col, Some(crate::text::tr(name)));
         }
         set_check(page, MODIFIED, false);
         self.list_rows(page);
@@ -469,17 +469,21 @@ impl Page for Advanced {
             Some((key, why)) => Err(Invalid {
                 control: VALUE,
                 message: match why {
-                    Why::ReadsAs(reads) => format!(
-                        "{key} does not take that value (goz-gui reads it as {}).",
-                        if reads.is_empty() {
-                            "(empty)".to_owned()
-                        } else {
-                            reads
-                        }
+                    Why::ReadsAs(reads) => crate::text::fmt(
+                        "{} does not take that value (goz-gui reads it as {}).",
+                        &[
+                            &key,
+                            &if reads.is_empty() {
+                                crate::text::tr("(empty)")
+                            } else {
+                                &reads
+                            },
+                        ],
                     ),
-                    Why::Unreadable(e) => {
-                        format!("{key} does not take that value: goz-gui cannot read it ({e}).")
-                    }
+                    Why::Unreadable(e) => crate::text::fmt(
+                        "{} does not take that value: goz-gui cannot read it ({}).",
+                        &[&key, &e],
+                    ),
                 },
             }),
         }

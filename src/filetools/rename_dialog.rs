@@ -1055,11 +1055,11 @@ impl Dlg {
         }
         let delete = menu::empty();
         for (i, name) in names.iter().enumerate() {
-            menu::add_items(m, Some(u16::MAX), &[menu::Item::Cmd(1 + i as u16, name)]);
+            menu::add_items(m, Some(u16::MAX), &[menu::Item::RawCmd(1 + i as u16, name)]);
             menu::add_items(
                 delete,
                 Some(u16::MAX),
-                &[menu::Item::Cmd((DELETE as usize + i) as u16, name)],
+                &[menu::Item::RawCmd((DELETE as usize + i) as u16, name)],
             );
         }
         menu::add_items(
