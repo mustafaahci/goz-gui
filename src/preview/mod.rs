@@ -238,7 +238,7 @@ impl Target {
         {
             push_line(
                 &mut details,
-                &crate::text::fmt("Size: {}", &[&format::size_auto(size)]),
+                &crate::text::fmt("Size: {}", &[&format::size_auto_shown(size)]),
             );
         }
         if let Some(mtime) = row.mtime {

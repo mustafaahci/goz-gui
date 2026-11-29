@@ -1599,6 +1599,10 @@ pub const ENTRIES: &[(&str, &str)] = &[
     ("On to&p:", "置顶(&P):"),
     ("Auto", "自动"),
     ("bytes", "字节"),
+    // A size under 1 KB, as the status bar, the preview and Index Status
+    // show it.
+    ("{} byte", "{} 字节"),
+    ("{} bytes", "{} 字节"),
     ("MB", "MB"),
     ("User Default", "用户默认"),
     ("Never", "从不"),

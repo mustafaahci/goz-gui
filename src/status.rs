@@ -220,7 +220,10 @@ pub fn left_parts(total: u64, selection: Selection) -> Vec<String> {
         Selection::None => {}
         Selection::One { size, date, parent } => {
             if let Some(size) = size {
-                parts.push(crate::text::fmt("Size: {}", &[&format::size_auto(size)]));
+                parts.push(crate::text::fmt(
+                    "Size: {}",
+                    &[&format::size_auto_shown(size)],
+                ));
             }
             if let Some(date) = date {
                 parts.push(crate::text::fmt("Date Modified: {}", &[&date]));
@@ -383,7 +386,7 @@ pub fn paint(app: &App, hdc: HDC) {
             };
             if let Some(size) = size {
                 right.push(Part {
-                    text: format::size_auto(size),
+                    text: format::size_auto_shown(size),
                     colour: ink.fg,
                     indicator: None,
                 });
