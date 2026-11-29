@@ -640,9 +640,26 @@ fn without_tests(tokens: Vec<Token>) -> (Vec<Token>, Vec<String>) {
         if ident(t, j) == Some("mod") && punct(t, j + 2) == Some(';') {
             modules.extend(ident(t, j + 1).map(str::to_owned));
         }
-        k = item_end(t, j);
+        k = tested_end(t, j);
     }
     (kept, modules)
+}
+
+/// The index after what a `#[cfg(test)]` at `k` leaves to tests: an item
+/// as [`item_end`] has it, or a field or a struct literal's field, `asks:
+/// AtomicU64,`, up to its `,` (the last, with none, up to the `}` that
+/// closes its struct, which stays).
+fn tested_end(t: &[Token], mut k: usize) -> usize {
+    while k < t.len() {
+        match punct(t, k) {
+            Some('(' | '[') => k = close(t, k) + 1,
+            Some('{') => return close(t, k) + 1,
+            Some(';' | ',') => return k + 1,
+            Some('}') => return k,
+            _ => k += 1,
+        }
+    }
+    k
 }
 
 /// The index after the item that starts at `k`: after its `;`, or after
@@ -1750,6 +1767,28 @@ fn the_code_only_tests_build_is_not_read() {
     let strings: Vec<&str> = (0..t.len()).filter_map(|k| text(t, k)).collect();
     assert_eq!(strings, ["Shown"]);
     assert_eq!(modules, ["more_tests"]);
+}
+
+#[test]
+fn a_field_only_tests_have_is_left_out_alone() {
+    let (file, _) = File::new(
+        "src/demo.rs",
+        "struct Run {\n\
+             #[cfg(test)]\n\
+             asks: AtomicU64,\n\
+             seen: u64,\n\
+             #[cfg(test)]\n\
+             last: u64\n\
+         }\n\
+         fn new() -> Run {\n\
+             Run { #[cfg(test)] asks: AtomicU64::new(0), seen: 0 }\n\
+         }\n\
+         fn f() { tr(\"Shown\"); }\n",
+    );
+    let t = &file.tokens;
+    let strings: Vec<&str> = (0..t.len()).filter_map(|k| text(t, k)).collect();
+    assert_eq!(strings, ["Shown"]);
+    assert!(t.iter().any(|token| token.tok == Tok::Ident("seen".into())));
 }
 
 #[test]
