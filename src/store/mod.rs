@@ -19,7 +19,7 @@ use ini::Ini;
 /// `a` and `b` as one note for the user.
 pub fn join_notes(a: Option<String>, b: Option<String>) -> Option<String> {
     match (a, b) {
-        (Some(a), Some(b)) => Some(format!("{a}; {b}")),
+        (Some(a), Some(b)) => Some(crate::text::fmt("{}; {}", &[&a, &b])),
         (a, b) => a.or(b),
     }
 }

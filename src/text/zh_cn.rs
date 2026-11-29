@@ -1368,6 +1368,7 @@ pub const ENTRIES: &[(&str, &str)] = &[
         "{} could not be read, so goz-gui does not write over it: {}",
         "无法读取 {}，因此 goz-gui 不会覆盖它：{}",
     ),
+    ("{} could not be updated: {}", "无法更新 {}：{}"),
     ("{} could not be written: {}", "无法写入 {}：{}"),
     (
         "{} is goz-gui's own file. Export the filters to another file or folder.",
@@ -1746,7 +1747,6 @@ pub const ENTRIES: &[(&str, &str)] = &[
     ("gozd closed the connection", "gozd 关闭了连接"),
     ("gozd did not reply in time", "gozd 未及时响应"),
     ("cannot open {}: {}", "无法打开 {}：{}"),
-    ("cannot write to gozd", "无法写入 gozd"),
     ("cannot write to gozd: {}", "无法写入 gozd：{}"),
     ("cancelled", "已取消"),
     (
@@ -1976,6 +1976,17 @@ pub const ENTRIES: &[(&str, &str)] = &[
         "它不是会话（窗口不是对象）",
     ),
     ("it is empty", "它是空的"),
+    // What else went wrong with such a file, after why it could not be read.
+    (
+        "{}, and it could not be moved: {}",
+        "{}，并且无法移动它：{}",
+    ),
+    (
+        "; its backup could not be put in its place: {}",
+        "；也无法将其备份放回原位：{}",
+    ),
+    // Two notes on files, one after the other.
+    ("{}; {}", "{}；{}"),
     (
         "that is goz-gui's own data folder",
         "那是 goz-gui 自己的数据文件夹",

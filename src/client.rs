@@ -1279,9 +1279,10 @@ impl Pipe {
             // Each write is finished before the next is started.
             match self.io.write(&out[sent..]) {
                 Ok(0) => {
-                    return Err(Io::Lost(last_error(crate::text::tr(
-                        "cannot write to gozd",
-                    ))));
+                    return Err(Io::Lost(crate::text::fmt(
+                        "cannot write to gozd: {}",
+                        &[&io::Error::last_os_error()],
+                    )));
                 }
                 Ok(n) => sent += n,
                 Err(e) => {
@@ -1370,10 +1371,6 @@ fn wait(
             }
         }
     }
-}
-
-fn last_error(what: &str) -> String {
-    format!("{what}: {}", io::Error::last_os_error())
 }
 
 // Used by the window to describe a missing daemon, in the interface's

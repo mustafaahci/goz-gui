@@ -237,7 +237,7 @@ impl Indexes {
         if self.request(|source| (source.get(), ()), |()| {}).is_none() {
             show(
                 page,
-                &Known::Unavailable("The settings could not be read.".into()),
+                &Known::Unavailable(crate::text::tr("The settings could not be read.").into()),
             );
         }
     }
