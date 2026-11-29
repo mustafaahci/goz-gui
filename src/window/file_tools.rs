@@ -166,6 +166,16 @@ fn trouble(what: &str, results: &[StepResult]) -> Option<String> {
     ))
 }
 
+/// What the status bar says when an undo (`verb` "undo") or a redo stopped
+/// with `left` of its items not done and no step to blame.
+fn stopped(verb: &str, left: usize) -> String {
+    let what = crate::text::tr(if verb == "undo" { "Undo" } else { "Redo" });
+    match left {
+        1 => crate::text::fmt("{} stopped: 1 item was not done", &[&what]),
+        n => crate::text::fmt("{} stopped: {} items were not done", &[&what, &n]),
+    }
+}
+
 impl App {
     /// The window starts: the Edit menu gets the tools' items, in
     /// Everything's places.
@@ -910,20 +920,7 @@ impl App {
             }
             return;
         }
-        let note = trouble(verb, results).unwrap_or_else(|| {
-            crate::text::fmt(
-                "{} stopped: {} {} were not done",
-                &[
-                    &crate::text::tr(if verb == "undo" { "Undo" } else { "Redo" }),
-                    &left.items.len(),
-                    &crate::text::tr(if left.items.len() == 1 {
-                        "item"
-                    } else {
-                        "items"
-                    }),
-                ],
-            )
-        });
+        let note = trouble(verb, results).unwrap_or_else(|| stopped(verb, left.items.len()));
         self.show_note(note);
     }
 
@@ -1045,3 +1042,14 @@ impl undo_dialog::Host for App {
 
 // The commands are the feature's own range, clear of every other.
 const _: () = assert!(cmd::UNDO >= menu::F5_FIRST && cmd::LAST < menu::F6_FIRST);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_stopped_undo_says_how_many_items_were_not_done() {
+        assert_eq!(stopped("undo", 1), "Undo stopped: 1 item was not done");
+        assert_eq!(stopped("redo", 3), "Redo stopped: 3 items were not done");
+    }
+}

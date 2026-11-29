@@ -847,7 +847,14 @@ pub const ENTRIES: &[(&str, &str)] = &[
         "{} stopped: not every item was done",
         "{}已停止：并非所有项目都已完成",
     ),
-    ("{} stopped: {} {} were not done", "{}已停止：{} {}未完成"),
+    (
+        "{} stopped: 1 item was not done",
+        "{}已停止：1 个项目未完成",
+    ),
+    (
+        "{} stopped: {} items were not done",
+        "{}已停止：{} 个项目未完成",
+    ),
     ("rename", "重命名"),
     ("move", "移动"),
     ("copy", "复制"),
