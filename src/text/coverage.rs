@@ -1692,7 +1692,6 @@ impl Scan {
 }
 
 #[test]
-#[ignore = "enabled once the dictionary covers the interface"]
 fn the_dictionary_covers_the_interface() {
     let scan = Scan::of(&source());
     let mut report = String::new();
