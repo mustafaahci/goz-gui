@@ -344,7 +344,7 @@ pub fn load_checked<T>(
     match parse(&bytes) {
         Ok(value) => {
             let damage = if blank(&bytes) {
-                Some("it is empty".to_owned())
+                Some(crate::text::tr("it is empty").to_owned())
             } else {
                 suspect(&bytes)
             };

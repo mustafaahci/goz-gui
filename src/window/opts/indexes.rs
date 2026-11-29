@@ -430,7 +430,7 @@ impl Page for Indexes {
                 parcel::post(hwnd as HWND, crate::window::WM_INDEX_SET, 0, said);
             });
         if spawned.is_err() {
-            problems.push("gozd's index settings could not be changed".into());
+            problems.push(crate::text::tr("gozd's index settings could not be changed").into());
         }
     }
 

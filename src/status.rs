@@ -296,11 +296,11 @@ pub fn paint(app: &App, hdc: HDC) {
         let state = if let Some(text) = content {
             Some(text)
         } else if m.incomplete && m.search.filelist.is_some() {
-            Some("Loading file list…".to_owned())
+            Some(crate::text::tr("Loading file list…").to_owned())
         } else if m.incomplete {
-            Some("Indexing…".to_owned())
+            Some(crate::text::tr("Indexing…").to_owned())
         } else if m.metadata_pending {
-            Some("Reading sizes and dates…".to_owned())
+            Some(crate::text::tr("Reading sizes and dates…").to_owned())
         } else {
             None
         };

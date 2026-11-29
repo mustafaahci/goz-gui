@@ -204,10 +204,10 @@ impl App {
                 Some(new) => self.set_search_text(&new),
                 None => {
                     beep();
-                    self.show_note(format!(
+                    self.show_note(crate::text::fmt(
                         "A name holding | or \" cannot be written after {}; put the names in \
                          a file list slot instead (filelist1:)",
-                        term.name
+                        &[&term.name],
                     ));
                 }
             },
@@ -282,10 +282,13 @@ impl App {
         let names = slots_text(&saves);
         if total > SAVE_MAX as u64 {
             beep();
-            self.show_note(format!(
-                "{names} saves at most {} results, and this search has {}: the slot is as it was",
-                crate::format::grouped(SAVE_MAX as u64),
-                crate::format::grouped(total)
+            self.show_note(crate::text::fmt(
+                "{} saves at most {} results, and this search has {}: the slot is as it was",
+                &[
+                    &names,
+                    &crate::format::grouped(SAVE_MAX as u64),
+                    &crate::format::grouped(total),
+                ],
             ));
             return;
         }
@@ -389,21 +392,27 @@ impl App {
                 for &n in &saved.slots {
                     self.put_in_slot(n, names.clone());
                 }
-                self.show_note(format!(
-                    "{what} saved {} in file list slot{} {}",
-                    crate::listedit::items_text(count),
-                    if saved.slots.len() == 1 { "" } else { "s" },
-                    saved
-                        .slots
-                        .iter()
-                        .map(usize::to_string)
-                        .collect::<Vec<_>>()
-                        .join(", ")
+                let slots = saved
+                    .slots
+                    .iter()
+                    .map(usize::to_string)
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                self.show_note(crate::text::fmt(
+                    if saved.slots.len() == 1 {
+                        "{} saved {} in file list slot {}"
+                    } else {
+                        "{} saved {} in file list slots {}"
+                    },
+                    &[&what, &crate::listedit::items_text(count), &slots],
                 ));
             }
             Err(why) => {
                 beep();
-                self.show_note(format!("{what} could not save the results: {why}"));
+                self.show_note(crate::text::fmt(
+                    "{} could not save the results: {}",
+                    &[&what, &why],
+                ));
             }
         }
     }

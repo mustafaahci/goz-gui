@@ -245,11 +245,11 @@ impl BookmarkFile {
             )
         };
         let Some(path) = &self.path else {
-            return Err(
+            return Err(crate::text::tr(
                 "The bookmarks could not be saved: goz-gui has no data folder \
-                        (Windows did not say where the user's AppData folder is)."
-                    .into(),
-            );
+                 (Windows did not say where the user's AppData folder is).",
+            )
+            .into());
         };
         // Not written over another goz-gui's write: tried again later.
         let _lock = file::Lock::for_write(path, file::WRITE_WAIT)?;

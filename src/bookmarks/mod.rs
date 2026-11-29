@@ -550,9 +550,9 @@ impl Bookmarks {
     /// The text of a file's bytes, or why they are not a bookmarks file's.
     fn text_of(bytes: &[u8]) -> Result<&str, String> {
         if bytes.contains(&0) {
-            return Err("it holds NUL characters".into());
+            return Err(crate::text::tr("it holds NUL characters").into());
         }
-        std::str::from_utf8(bytes).map_err(|_| "it is not UTF-8 text".to_owned())
+        std::str::from_utf8(bytes).map_err(|_| crate::text::tr("it is not UTF-8 text").to_owned())
     }
 
     /// Reads the bookmarks file. A file holding NULs, not UTF-8, whose
@@ -587,7 +587,7 @@ impl Bookmarks {
             .iter()
             .any(|c| c.text.trim().eq_ignore_ascii_case("Name"))
         {
-            return Err("it has no Name column".into());
+            return Err(crate::text::tr("it has no Name column").into());
         }
         let mut extra = Vec::new();
         let mut seen = [false; COLUMNS.len()];

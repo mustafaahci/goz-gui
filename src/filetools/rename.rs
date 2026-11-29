@@ -82,8 +82,8 @@ pub enum FormatError {
 impl std::fmt::Display for FormatError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            FormatError::Old(why) => write!(f, "Old format: {why}"),
-            FormatError::New(why) => write!(f, "New format: {why}"),
+            FormatError::Old(why) => f.write_str(&crate::text::fmt("Old format: {}", &[why])),
+            FormatError::New(why) => f.write_str(&crate::text::fmt("New format: {}", &[why])),
         }
     }
 }
@@ -802,13 +802,14 @@ pub enum Problem {
 }
 
 impl Problem {
+    /// What the problem is, in the interface's language.
     pub fn text(self) -> &'static str {
-        match self {
+        crate::text::tr(match self {
             Problem::Invalid(why) => why,
             // Everything's words.
             Problem::Duplicate => "Duplicated new filename",
             Problem::Exists => "A file or folder with this name already exists",
-        }
+        })
     }
 }
 

@@ -1237,7 +1237,7 @@ fn new_cell(p: &Preview, r: usize) -> String {
     match (p.new.get(r), p.problems.get(r)) {
         (Some(Some(name)), Some(Some(problem))) => format!("{name}   <{}>", problem.text()),
         (Some(Some(name)), _) => name.clone(),
-        _ => "<Old filename does not match old format>".to_owned(),
+        _ => crate::text::tr("<Old filename does not match old format>").to_owned(),
     }
 }
 
@@ -1272,10 +1272,16 @@ fn transfer_status(
     }
     let verb = if moving { "move" } else { "copy" };
     if no_folder {
-        return ("Type or browse for the To folder.".into(), false);
+        return (
+            crate::text::tr("Type or browse for the To folder.").into(),
+            false,
+        );
     }
     if dest == Some(false) {
-        return ("The To folder does not exist.".into(), false);
+        return (
+            crate::text::tr("The To folder does not exist.").into(),
+            false,
+        );
     }
     let going = files.len() - p.skip.iter().filter(|s| **s).count();
     let renamed = files

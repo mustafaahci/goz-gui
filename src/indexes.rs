@@ -226,17 +226,17 @@ impl IndexSettings for GozdConfig {
 
     fn set(&self, change: &IndexChange) -> Result<String, String> {
         if change.is_empty() {
-            return Ok("gozd's index settings are as they were".into());
+            return Ok(crate::text::tr("gozd's index settings are as they were").into());
         }
         if goz_winfs::current_process_is_elevated_admin().unwrap_or(false) {
             crate::client::set_config(change.to_gozd())?;
         } else {
             // gozd takes them from an elevated administrator only: one
             // elevated goz.exe asks the user once, and gozd is read back.
-            let goz = goz_exe().ok_or(
+            let goz = goz_exe().ok_or(crate::text::tr(
                 "goz.exe was not found beside gozd.exe or on the PATH, and goz-gui is not \
                  running as administrator",
-            )?;
+            ))?;
             run_elevated(&goz, &change.goz_args())?;
         }
         let now = self.get()?;
@@ -252,7 +252,7 @@ impl IndexSettings for GozdConfig {
                 &[&missed.join(", ")],
             ));
         }
-        Ok("gozd's index settings were changed".into())
+        Ok(crate::text::tr("gozd's index settings were changed").into())
     }
 }
 
@@ -334,12 +334,14 @@ fn run_elevated(exe: &Path, args: &str) -> Result<(), String> {
         Ok(process) => process,
         Err(err) => {
             return Err(if err == ERROR_CANCELLED {
-                "the administrator prompt was cancelled".into()
+                crate::text::tr("the administrator prompt was cancelled").into()
             } else {
-                format!(
+                crate::text::fmt(
                     "{} could not be run as administrator: {}",
-                    exe.display(),
-                    std::io::Error::from_raw_os_error(err as i32)
+                    &[
+                        &exe.display(),
+                        &std::io::Error::from_raw_os_error(err as i32),
+                    ],
                 )
             });
         }

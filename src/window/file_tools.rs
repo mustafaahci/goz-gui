@@ -42,7 +42,8 @@ use crate::win::menu::By;
 use crate::win::{self, lv, sys};
 
 /// The name a new folder gets, numbered by Windows when taken (Everything's
-/// "New folder", "New folder (2)").
+/// "New folder", "New folder (2)"). Not translated: it is a name on the
+/// disk, not a word of the interface.
 const NEW_FOLDER_NAME: &str = "New folder";
 /// The timer that looks for a new folder's row, to rename it in place.
 pub(super) const TIMER_NEW_FOLDER: usize = F5_TIMER;

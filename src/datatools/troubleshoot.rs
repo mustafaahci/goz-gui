@@ -147,7 +147,7 @@ pub fn text(f: &Facts, os: &str, memory: Option<(u64, u64)>) -> String {
         "Theme:\t{} (View > Theme: {})",
         &[
             &crate::text::tr(if f.dark { "Dark" } else { "Light" }),
-            &f.theme_setting,
+            &crate::text::tr(f.theme_setting),
         ],
     ));
     if let Some((private, working)) = memory {

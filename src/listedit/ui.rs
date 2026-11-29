@@ -841,10 +841,12 @@ impl Editor {
         if !found.done {
             self.set_status(
                 dlg,
-                &format!(
+                &crate::text::fmt(
                     "{}: {} (Esc stops)",
-                    doing.verb(),
-                    items_text(found.seen as usize)
+                    &[
+                        &crate::text::tr(doing.verb()),
+                        &items_text(found.seen as usize),
+                    ],
                 ),
             );
             return;
@@ -879,7 +881,7 @@ impl Editor {
                 ));
             }
             if found.stopped {
-                text.push_str(" (stopped)");
+                text.push_str(crate::text::tr(" (stopped)"));
             }
             self.set_status(dlg, &text);
             return;
@@ -912,24 +914,26 @@ impl Editor {
             // W7: a name not on the disk is listed by its name alone.
             self.set_status(
                 dlg,
-                &format!(
+                &crate::text::fmt(
                     "{}; {} not on the disk, listed without size or dates",
-                    items_text(self.entries.borrow().len()),
-                    items_text(found.unreadable as usize)
+                    &[
+                        &items_text(self.entries.borrow().len()),
+                        &items_text(found.unreadable as usize),
+                    ],
                 ),
             );
         } else if found.unreadable > 0 {
             let n = crate::format::grouped(found.unreadable);
             let n = if found.unreadable == 1 {
-                "1 item or folder".to_owned()
+                crate::text::tr("1 item or folder").to_owned()
             } else {
-                format!("{n} items or folders")
+                crate::text::fmt("{} items or folders", &[&n])
             };
             self.set_status(
                 dlg,
-                &format!(
-                    "{}; {n} could not be read",
-                    items_text(self.entries.borrow().len())
+                &crate::text::fmt(
+                    "{}; {} could not be read",
+                    &[&items_text(self.entries.borrow().len()), &n],
                 ),
             );
         } else if found.stopped {
@@ -1269,7 +1273,7 @@ impl Editor {
             beep();
             self.set_status(
                 dlg,
-                "Nothing to paste: the clipboard holds no files or names",
+                crate::text::tr("Nothing to paste: the clipboard holds no files or names"),
             );
             return;
         }
@@ -1322,7 +1326,7 @@ impl Editor {
         let n = self.entries.borrow().len();
         self.set_status(
             dlg,
-            &format!("{}; {} removed", items_text(n), items_text(gone)),
+            &crate::text::fmt("{}; {} removed", &[&items_text(n), &items_text(gone)]),
         );
     }
 

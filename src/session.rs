@@ -438,7 +438,7 @@ impl Session {
         let windows: &[Json] = match doc {
             Json::Array(items) => items,
             Json::Object(_) => core::slice::from_ref(doc),
-            _ => return Err("it is not a session (no window in it)".into()),
+            _ => return Err(crate::text::tr("it is not a session (no window in it)").into()),
         };
         let Some(win) = windows
             .iter()
@@ -448,7 +448,7 @@ impl Session {
             return Ok(None);
         };
         if !matches!(win, Json::Object(_)) {
-            return Err("it is not a session (a window is not an object)".into());
+            return Err(crate::text::tr("it is not a session (a window is not an object)").into());
         }
         let all = win.get("tabs").and_then(Json::as_array).unwrap_or_default();
         let cursel = int(win, "tab_cursel").and_then(|i| usize::try_from(i).ok());

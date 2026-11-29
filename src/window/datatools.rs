@@ -824,12 +824,19 @@ impl App {
                 .collect()
         };
         let file_list = self.filelist().map(|l| {
-            let state = if l.loaded() { "" } else { ", still being read" };
-            format!(
-                "{}, {} rows{state}",
-                l.path().display(),
-                crate::format::grouped(l.rows() as u64)
-            )
+            let state = if l.loaded() {
+                ""
+            } else {
+                crate::text::tr(", still being read")
+            };
+            let rows = crate::text::fmt(
+                "{}, {} rows",
+                &[
+                    &l.path().display(),
+                    &crate::format::grouped(l.rows() as u64),
+                ],
+            );
+            rows + state
         });
         let look = self.dialog_look();
         let facts = Facts {

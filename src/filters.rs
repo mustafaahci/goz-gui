@@ -323,7 +323,8 @@ impl List {
 
     /// Reads a file's bytes (UTF-8, with or without a byte order mark).
     pub fn parse(bytes: &[u8]) -> Result<List, String> {
-        let text = std::str::from_utf8(bytes).map_err(|_| "it is not UTF-8 text".to_owned())?;
+        let text = std::str::from_utf8(bytes)
+            .map_err(|_| crate::text::tr("it is not UTF-8 text").to_owned())?;
         let checked = csv::parse_checked(text);
         if let Some(problem) = checked.problem() {
             return Err(problem);
@@ -335,7 +336,7 @@ impl List {
         };
         let names: Vec<String> = header.iter().map(|f| f.text.trim().to_owned()).collect();
         let Some(name_at) = names.iter().position(|n| n.eq_ignore_ascii_case("Name")) else {
-            return Err("its first line names no Name column".into());
+            return Err(crate::text::tr("its first line names no Name column").into());
         };
         let known = |n: &str| COLUMNS.iter().any(|c| c.eq_ignore_ascii_case(n));
         let extra_columns: Vec<String> = names

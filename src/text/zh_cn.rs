@@ -1728,4 +1728,209 @@ pub const ENTRIES: &[(&str, &str)] = &[
         "goz-gui {}\n\nA native Windows front end for goz, the instant NTFS file search.\n{}",
         "goz-gui {}\n\ngoz 的原生 Windows 前端，goz 是即时 NTFS 文件搜索工具。\n{}",
     ),
+    // What Windows refuses as a name, in Chinese Explorer's words, and
+    // why a step of a file operation was not done.
+    ("You must type a file name.", "必须键入文件名。"),
+    (
+        "A file name can't contain any of the following characters:\n\\ / : * ? \" < > |",
+        "文件名不能包含下列任何字符：\n\\ / : * ? \" < > |",
+    ),
+    (
+        "A file name can't end with a space or a period.",
+        "文件名不能以空格或句点结尾。",
+    ),
+    (
+        "The specified device name is invalid.",
+        "指定的设备名无效。",
+    ),
+    (
+        "A file name can't contain more than 255 characters.",
+        "文件名不能超过 255 个字符。",
+    ),
+    (
+        "There is already a file with the same name in this location.",
+        "此位置已经存在同名文件。",
+    ),
+    (
+        "There is already a folder with the same name in this location.",
+        "此位置已经存在同名文件夹。",
+    ),
+    ("Duplicated new filename", "新文件名重复"),
+    (
+        "A file or folder with this name already exists",
+        "已存在同名文件或文件夹",
+    ),
+    ("Old format: {}", "旧格式：{}"),
+    ("New format: {}", "新格式：{}"),
+    ("It is not there any more", "它已不在原处"),
+    (
+        "Something of that name is there now",
+        "该处现在已有同名项目",
+    ),
+    ("The folder is not there any more", "文件夹已不存在"),
+    ("The folder is not empty any more", "文件夹已不再为空"),
+    ("It is not in the Recycle Bin any more", "它已不在回收站中"),
+    // The dialogs' warnings.
+    ("A folder needs a name.", "文件夹需要名称。"),
+    ("A folder name cannot contain /.", "文件夹名称不能包含 /。"),
+    (
+        "The specified bookmark folder name already exists.",
+        "指定的书签文件夹名称已存在。",
+    ),
+    ("Delete this separator?", "要删除此分隔符吗？"),
+    ("Type a name for the filter.", "请输入筛选器的名称。"),
+    ("The size is too large.", "大小太大。"),
+    (
+        "The size's lower bound is more than its upper bound.",
+        "大小的下限大于上限。",
+    ),
+    (
+        "The date modified ends before it starts.",
+        "修改日期的结束早于开始。",
+    ),
+    (
+        "Type a font size from 1 to 200 points, or choose (Default).",
+        "请输入 1 到 200 磅之间的字号，或选择（默认）。",
+    ),
+    // The status bar and its notes.
+    ("Loading file list…", "正在加载文件列表…"),
+    ("Indexing…", "正在索引…"),
+    ("Reading sizes and dates…", "正在读取大小和日期…"),
+    (
+        "{} items dropped; goz searches one path at a time, so this is the first",
+        "拖入了 {} 个项目；goz 一次只搜索一个路径，因此使用第一个",
+    ),
+    (
+        "Some of the settings changed take effect when goz-gui starts again",
+        "部分已更改的设置将在 goz-gui 再次启动时生效",
+    ),
+    (
+        "A name holding | or \" cannot be written after {}; put the names in a file list slot instead (filelist1:)",
+        "包含 | 或 \" 的名称不能写在 {} 之后；请改为将这些名称放入文件列表槽（filelist1:）",
+    ),
+    (
+        "{} saves at most {} results, and this search has {}: the slot is as it was",
+        "{} 最多保存 {} 个结果，而本次搜索有 {} 个：槽保持不变",
+    ),
+    (
+        "{} saved {} in file list slot {}",
+        "{} 已将 {} 保存到文件列表槽 {}",
+    ),
+    (
+        "{} saved {} in file list slots {}",
+        "{} 已将 {} 保存到文件列表槽 {}",
+    ),
+    ("{} could not save the results: {}", "{} 无法保存结果：{}"),
+    // Content search.
+    (
+        "The content search would read more than {} files: narrow it with a name, a folder or an extension",
+        "内容搜索将读取超过 {} 个文件：请用名称、文件夹或扩展名缩小范围",
+    ),
+    ("The content search could not start", "无法启动内容搜索"),
+    (
+        "Searching content: {} of {} (Esc to cancel)",
+        "正在搜索内容：{} / {}（按 Esc 取消）",
+    ),
+    (
+        "Content search cancelled after {} of {}",
+        "内容搜索已在 {} / {} 时取消",
+    ),
+    ("{} file was not read", "{} 个文件未读取"),
+    ("{} files were not read", "{} 个文件未读取"),
+    ("The content search failed", "内容搜索失败"),
+    // gozd's index settings.
+    (
+        "gozd's index settings are as they were",
+        "gozd 的索引设置保持不变",
+    ),
+    (
+        "goz.exe was not found beside gozd.exe or on the PATH, and goz-gui is not running as administrator",
+        "在 gozd.exe 旁和 PATH 中均未找到 goz.exe，且 goz-gui 未以管理员身份运行",
+    ),
+    (
+        "gozd's index settings were changed",
+        "gozd 的索引设置已更改",
+    ),
+    (
+        "the administrator prompt was cancelled",
+        "管理员提示已被取消",
+    ),
+    (
+        "{} could not be run as administrator: {}",
+        "无法以管理员身份运行 {}：{}",
+    ),
+    // The file list editor.
+    ("{}: {} (Esc stops)", "{}：{}（按 Esc 停止）"),
+    (" (stopped)", "（已停止）"),
+    (
+        "{}; {} not on the disk, listed without size or dates",
+        "{}；{} 不在磁盘上，列出时没有大小和日期",
+    ),
+    ("{} items or folders", "{} 个项目或文件夹"),
+    ("{}; {} could not be read", "{}；{} 无法读取"),
+    (
+        "Nothing to paste: the clipboard holds no files or names",
+        "没有可粘贴的内容：剪贴板中没有文件或名称",
+    ),
+    ("{}; {} removed", "{}；已移除 {}"),
+    // The troubleshooting information's file list.
+    ("{}, {} rows", "{}，{} 行"),
+    (", still being read", "，仍在读取"),
+    ("Edit File List", "编辑文件列表"),
+    (
+        "Type or browse for the To folder.",
+        "请键入或浏览目标文件夹。",
+    ),
+    ("The To folder does not exist.", "目标文件夹不存在。"),
+    (
+        "gozd's index settings could not be changed",
+        "无法更改 gozd 的索引设置",
+    ),
+    (
+        "The bookmarks could not be saved: goz-gui has no data folder (Windows did not say where the user's AppData folder is).",
+        "无法保存书签：goz-gui 没有数据文件夹（Windows 未说明用户的 AppData 文件夹在哪里）。",
+    ),
+    // Why a file of goz-gui's could not be read, as the messages that
+    // name it say.
+    (
+        "it is UTF-16 with an odd number of bytes",
+        "它是 UTF-16 编码，但字节数为奇数",
+    ),
+    ("it is not valid UTF-16", "它不是有效的 UTF-16"),
+    ("it is not valid UTF-8", "它不是有效的 UTF-8"),
+    ("it holds NUL characters", "它包含 NUL 字符"),
+    ("it is not UTF-8 text", "它不是 UTF-8 文本"),
+    ("it has no Search column", "它没有 Search 列"),
+    ("it has no Filename column", "它没有 Filename 列"),
+    ("it has no Name column", "它没有 Name 列"),
+    (
+        "a quoted value in it is never closed (it may be cut short)",
+        "其中有一个带引号的值没有结束（文件可能被截断）",
+    ),
+    (
+        "a value in it has text after its closing quote",
+        "其中有一个值在结束引号后还有文本",
+    ),
+    ("its last line is cut short", "它的最后一行被截断"),
+    (
+        "its first line names no Name column",
+        "它的第一行没有 Name 列",
+    ),
+    (
+        "it is not a session (no window in it)",
+        "它不是会话（其中没有窗口）",
+    ),
+    (
+        "it is not a session (a window is not an object)",
+        "它不是会话（窗口不是对象）",
+    ),
+    ("it is empty", "它是空的"),
+    (
+        "that is goz-gui's own data folder",
+        "那是 goz-gui 自己的数据文件夹",
+    ),
+    (
+        "it holds none of goz-gui's files",
+        "其中没有 goz-gui 的文件",
+    ),
 ];

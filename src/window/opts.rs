@@ -190,8 +190,12 @@ impl App {
         )
         .collect();
         if changed.iter().any(|(k, _)| !live.contains(k)) {
-            problems
-                .push("Some of the settings changed take effect when goz-gui starts again".into());
+            problems.push(
+                crate::text::tr(
+                    "Some of the settings changed take effect when goz-gui starts again",
+                )
+                .into(),
+            );
         }
         self.settings_changed();
     }
