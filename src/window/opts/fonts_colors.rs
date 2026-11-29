@@ -12,8 +12,10 @@
 //! take from their names (`color_filters`).
 
 use std::cell::{Cell, RefCell};
+use std::cmp::Ordering;
 
 use windows_sys::Win32::Foundation::{HWND, RECT};
+use windows_sys::Win32::Globalization::{CSTR_EQUAL, CSTR_GREATER_THAN, CSTR_LESS_THAN};
 use windows_sys::Win32::Graphics::Gdi::{
     DT_LEFT, DT_NOPREFIX, DT_SINGLELINE, DT_VCENTER, TRANSPARENT,
 };
@@ -174,8 +176,13 @@ impl FontsColors {
             if font.face.is_empty() {
                 combo::set_cur_sel(fonts, 0);
             } else if combo::select_string(fonts, -1, &font.face) == CB_ERR {
-                // A face this system has not: listed so it shows.
-                let index = combo::add(fonts, &font.face);
+                // A face this system has not: listed so it shows, in
+                // its place among the others, below the default.
+                let faces: Vec<String> = (1..combo::count(fonts))
+                    .map(|i| combo::text(fonts, i))
+                    .collect();
+                let at = i32::try_from(place(&faces, &font.face)).map_or(-1, |at| at + 1);
+                let index = combo::insert(fonts, at, &font.face);
                 combo::set_cur_sel(fonts, index);
             }
             let size = if font.size == 0 {
@@ -381,17 +388,39 @@ impl FontsColors {
     }
 }
 
-/// The font families this system has, sorted, each once (vertical
-/// `@` faces left out).
+/// The font families this system has, sorted as [`face_order`] has them,
+/// each once (vertical `@` faces left out).
 fn font_families() -> Vec<String> {
     // DEFAULT_CHARSET: every face once per charset.
     let mut out: Vec<String> = win::gdi::font_faces(1)
         .into_iter()
         .filter(|name| !name.starts_with('@') && !name.is_empty())
         .collect();
-    out.sort_by_key(|s| s.to_lowercase());
+    out.sort();
     out.dedup();
+    out.sort_by(|a, b| face_order(a, b));
     out
+}
+
+/// `a` against `b` as a sorted combo box (CBS_SORT) orders its items: as
+/// the user's locale sorts text, case aside. The Font box is not sorted
+/// itself, so that its default stays first in every language; its faces
+/// are put in this order instead.
+fn face_order(a: &str, b: &str) -> Ordering {
+    let a: Vec<u16> = a.encode_utf16().collect();
+    let b: Vec<u16> = b.encode_utf16().collect();
+    match win::locale::compare_user_ignore_case(&a, &b) {
+        CSTR_LESS_THAN => Ordering::Less,
+        CSTR_EQUAL => Ordering::Equal,
+        CSTR_GREATER_THAN => Ordering::Greater,
+        _ => a.cmp(&b),
+    }
+}
+
+/// Where `face` goes among `faces`, which are in [`face_order`]: after
+/// every face that sorts before it or with it.
+fn place(faces: &[String], face: &str) -> usize {
+    faces.partition_point(|f| face_order(f, face) != Ordering::Greater)
 }
 
 /// A Size box's text as a size: 0 for the default; `None` if it is none.
@@ -861,5 +890,84 @@ mod tests {
         assert_eq!(size_of_text("0"), None);
         assert_eq!(size_of_text("201"), None);
         assert_eq!(size_of_text("big"), None);
+    }
+
+    #[test]
+    fn faces_are_in_the_order_a_sorted_combo_box_keeps() {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{
+            CBS_HASSTRINGS, CBS_SORT, WS_CHILD, WS_POPUP,
+        };
+        let names = [
+            "Segoe UI",
+            "arial",
+            "Arial Black",
+            "Élan",
+            "Ebrima",
+            "Fira Sans",
+            "Co-op",
+            "Coop",
+            "MS Gothic",
+            "MS-Mincho",
+            "_Under",
+            "1st",
+            "Impact",
+            "iA Writer",
+            "ıdot",
+            "微软雅黑",
+            "宋体",
+            "Zebra",
+        ];
+        let mut ours: Vec<String> = names.iter().map(|&n| n.to_owned()).collect();
+        ours.sort_by(|a, b| face_order(a, b));
+        // Unlike lower case by code point, É sorts with E.
+        let at = |n: &str| ours.iter().position(|o| o == n).expect(n);
+        assert!(at("Ebrima") < at("Élan") && at("Élan") < at("Fira Sans"));
+
+        // The same names in a combo box that sorts them itself.
+        let create = |class, style, parent| {
+            win::class::create_plain(&win::class::Create {
+                ex_style: 0,
+                class,
+                title: "",
+                style,
+                rect: (0, 0, 200, 200),
+                parent,
+                menu: core::ptr::null_mut(),
+            })
+        };
+        let parent = create("Static", WS_POPUP, core::ptr::null_mut());
+        assert!(!parent.is_null());
+        let sorted = create(
+            "ComboBox",
+            WS_CHILD | (CBS_DROPDOWNLIST | CBS_HASSTRINGS | CBS_SORT) as u32,
+            parent,
+        );
+        assert!(!sorted.is_null());
+        for n in names {
+            combo::add(sorted, n);
+        }
+        let theirs: Vec<String> = (0..combo::count(sorted))
+            .map(|i| combo::text(sorted, i))
+            .collect();
+        assert_eq!(ours, theirs);
+
+        // A face added later goes where the sorted box puts it.
+        for face in [
+            "(Default)",
+            "Bahnschrift",
+            "Courier New",
+            "ébène",
+            "Zz",
+            "楷体",
+        ] {
+            let at = place(&ours, face);
+            assert_eq!(
+                i32::try_from(at).ok(),
+                Some(combo::add(sorted, face)),
+                "{face}"
+            );
+            ours.insert(at, face.to_owned());
+        }
+        win::wnd::destroy(parent);
     }
 }
