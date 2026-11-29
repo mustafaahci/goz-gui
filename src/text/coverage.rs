@@ -15,7 +15,9 @@
 //!   which the scan finds itself: `warn(dlg, "Title", "text")`, Options'
 //!   `rows.check(ID, "&Label")`, `plural(n, "bookmark", "bookmarks")`;
 //!   also one that loops over a parameter into a sink, as the list views'
-//!   `columns(list, &COLUMNS)` does with their titles;
+//!   `columns(list, &COLUMNS)` does with their titles, and Options'
+//!   `fill_combo(page, ID, &LABELS, now)`, which another file calls by the
+//!   name its `use` brings in;
 //! - a table that a `for` or a `map` hands a sink from: `for (id, label) in
 //!   [(OK, "OK"), ...] { ... tr(label) ... }`, also over a `const` table of
 //!   the file (`for (id, text, top) in BUTTONS`), `enumerate`d or `zip`ped;
@@ -440,6 +442,9 @@ struct File {
     tokens: Vec<Token>,
     /// Its `const` strings, by name: `const TITLE: &str = "Set File Time";`.
     consts: HashMap<String, (String, usize)>,
+    /// The names each of its `use`s has: `use crate::options::{Rows,
+    /// fill_combo};` has `crate`, `options`, `Rows` and `fill_combo`.
+    uses: Vec<HashSet<String>>,
 }
 
 impl File {
@@ -462,9 +467,35 @@ impl File {
             module: module.to_owned(),
             tokens,
             consts: HashMap::new(),
+            uses: Vec::new(),
         };
         file.consts = file.const_strings();
+        file.uses = file.use_names();
         (file, test_modules)
+    }
+
+    /// The names of each of the file's `use`s.
+    fn use_names(&self) -> Vec<HashSet<String>> {
+        let t = &self.tokens;
+        (0..t.len())
+            .filter(|&k| ident(t, k) == Some("use"))
+            .map(|k| {
+                (k + 1..t.len())
+                    .take_while(|&j| punct(t, j) != Some(';'))
+                    .filter_map(|j| ident(t, j))
+                    .map(str::to_owned)
+                    .collect()
+            })
+            .collect()
+    }
+
+    /// Whether a `use` of the file brings in `name` of `module`: `use
+    /// crate::options::{Rows, fill_combo};` brings in `fill_combo` of
+    /// `options`, which the file then calls by its name alone.
+    fn imports(&self, module: &str, name: &str) -> bool {
+        self.uses
+            .iter()
+            .any(|names| names.contains(module) && names.contains(name))
     }
 
     /// The file's `const NAME: &str = "...";`s.
@@ -706,7 +737,7 @@ impl Sink {
             Called::Anyhow => !method,
             Called::Module { module, file: home } => match path {
                 Some(p) => p == module,
-                None => !method && *home == file.name,
+                None => !method && (*home == file.name || file.imports(module, &self.name)),
             },
             Called::Assoc(owner) => path.is_some_and(|p| p == owner || p == "Self"),
             Called::Method => method,
@@ -1843,4 +1874,46 @@ fn a_menu_label_is_looked_up_without_its_shortcut() {
     let scan = Scan::of(&[file]);
     assert_eq!(scan.shown, [("&Open".into(), "src/demo.rs".into(), 1)]);
     assert!(scan.menu_labels.contains("&Open\tCtrl+O"));
+}
+
+#[test]
+fn the_scan_follows_a_function_another_file_imports() {
+    let (options, _) = File::new(
+        "src/options.rs",
+        r#"
+        pub fn fill_combo<T: Copy>(page: HWND, id: u16, items: &[(T, &str)], current: T) {
+            for (_, label) in items {
+                combo::add(list, crate::text::tr(label));
+            }
+        }
+        fn hidden(text: &str) {
+            tr(text);
+        }
+        "#,
+    );
+    let (page, _) = File::new(
+        "src/window/opts/search.rs",
+        r#"
+        use crate::options::{Rows, fill_combo, hidden};
+        const LABELS: [(Act, &str); 2] = [(Act::Top, "Select the top result"), (Act::No, "Do nothing")];
+        fn fill(page: HWND) {
+            fill_combo(page, ENTER, &LABELS, Act::Top);
+            hidden("not a sink here");
+        }
+        "#,
+    );
+    let (other, _) = File::new(
+        "src/other.rs",
+        r#"
+        fn fill(page: HWND) {
+            fill_combo(page, ENTER, &[(1, "not this one")], 1);
+        }
+        "#,
+    );
+    let keys: Vec<String> = Scan::of(&[options, page, other])
+        .shown
+        .into_iter()
+        .map(|(key, ..)| key)
+        .collect();
+    assert_eq!(keys, ["Do nothing", "Select the top result"]);
 }
