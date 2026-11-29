@@ -40,10 +40,10 @@ impl App {
         if location::is_data_file(&path) {
             msgbox::show(
                 self.hwnd,
-                &format!(
+                &crate::text::fmt(
                     "{} is one of goz-gui's own files; an export would replace it. \
                      Choose another file.",
-                    path.display()
+                    &[&path.display()],
                 ),
                 "Export",
                 MB_OK | MB_ICONWARNING,

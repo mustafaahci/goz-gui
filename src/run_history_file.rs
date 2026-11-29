@@ -372,9 +372,9 @@ impl RunFile {
         // Not written over another goz-gui's write: tried again later.
         let _lock = file::Lock::for_write(path, file::WRITE_WAIT)?;
         let mut theirs = read(path).map_err(|why| {
-            format!(
-                "{} could not be read, so goz-gui does not write over it: {why}",
-                path.display()
+            crate::text::fmt(
+                "{} could not be read, so goz-gui does not write over it: {}",
+                &[&path.display(), &why],
             )
         })?;
         let mut entries = core::mem::take(&mut theirs.table.entries);

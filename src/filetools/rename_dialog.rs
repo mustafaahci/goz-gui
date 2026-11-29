@@ -593,17 +593,23 @@ fn variables(regex: bool) -> Vec<(String, String)> {
     if regex {
         let mut v = vec![(
             "\\0".to_owned(),
-            "\\0   Text matched in old format".to_owned(),
+            crate::text::tr("\\0   Text matched in old format").to_owned(),
         )];
-        v.extend((1..=9).map(|n| (format!("\\{n}"), format!("\\{n}   Saved match {n}"))));
+        v.extend((1..=9).map(|n| {
+            let token = format!("\\{n}");
+            let label = crate::text::fmt("{}   Saved match {}", &[&token, &n]);
+            (token, label)
+        }));
         v
     } else {
         (1..=9)
             .map(|n| {
-                (
-                    format!("%{n}"),
-                    format!("%{n}   replace with saved match in variable {n}"),
-                )
+                let token = format!("%{n}");
+                let label = crate::text::fmt(
+                    "{}   replace with saved match in variable {}",
+                    &[&token, &n],
+                );
+                (token, label)
             })
             .collect()
     }

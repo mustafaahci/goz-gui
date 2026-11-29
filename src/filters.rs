@@ -751,12 +751,15 @@ pub fn write_job(backup: bool) -> Result<Option<(PathBuf, String, Option<Vec<u8>
         return Ok(None);
     }
     if let Some(why) = &s.store.unreadable {
-        return Err(format!(
-            "{FILE_NAME} could not be read, so goz-gui does not write over it: {why}"
+        return Err(crate::text::fmt(
+            "{} could not be read, so goz-gui does not write over it: {}",
+            &[&FILE_NAME, &why],
         ));
     }
     let Some(path) = s.store.path.clone() else {
-        return Err("The filters could not be saved: goz-gui has no data folder.".into());
+        return Err(
+            crate::text::tr("The filters could not be saved: goz-gui has no data folder.").into(),
+        );
     };
     let previous = if backup {
         s.store.previous.clone()

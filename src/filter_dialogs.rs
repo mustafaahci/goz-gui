@@ -613,7 +613,10 @@ impl Organize {
                     warn(
                         dlg,
                         "Import Filters",
-                        &format!("{} holds no filters of the user's own.", path.display()),
+                        &crate::text::fmt(
+                            "{} holds no filters of the user's own.",
+                            &[&path.display()],
+                        ),
                     );
                     return;
                 }

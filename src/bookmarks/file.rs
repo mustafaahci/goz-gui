@@ -259,9 +259,9 @@ impl BookmarkFile {
         // aside, not written over.
         let theirs = read(path, &base);
         if let Some(why) = theirs.unreadable {
-            return Err(format!(
-                "{} could not be read, so goz-gui does not write over it: {why}",
-                path.display()
+            return Err(crate::text::fmt(
+                "{} could not be read, so goz-gui does not write over it: {}",
+                &[&path.display(), &why],
             ));
         }
         let mut note = theirs.note;

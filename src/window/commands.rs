@@ -287,11 +287,9 @@ impl App {
             menu::SEARCH_SYNTAX => syntax::show(self.hwnd, self.pal.get().dark),
             menu::WEBSITE => actions::open_url(self.hwnd, actions::WEBSITE_URL),
             menu::ABOUT => self.message_box(
-                concat!(
-                    "goz-gui ",
-                    env!("CARGO_PKG_VERSION"),
-                    "\n\nA native Windows front end for goz, the instant NTFS file search.\n",
-                    "https://github.com/mustafaahci/goz"
+                &crate::text::fmt(
+                    "goz-gui {}\n\nA native Windows front end for goz, the instant NTFS file search.\n{}",
+                    &[&env!("CARGO_PKG_VERSION"), &"https://github.com/mustafaahci/goz"],
                 ),
                 "About goz-gui",
             ),

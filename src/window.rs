@@ -2801,9 +2801,11 @@ impl App {
                 if adopted || retry {
                     let text = match &failure {
                         Failure::NotRunning => crate::client::not_running_text(),
-                        Failure::Untrusted => "Something other than gozd holds goz's pipe; \
-                                               goz-gui will not read from it."
-                            .into(),
+                        Failure::Untrusted => crate::text::tr(
+                            "Something other than gozd holds goz's pipe; \
+                             goz-gui will not read from it.",
+                        )
+                        .into(),
                         Failure::Refused(m) | Failure::Other(m) => m.clone(),
                     };
                     m.failure = Some((failure, text));
@@ -2840,12 +2842,17 @@ impl App {
                         Ok(s) => {
                             let mut text = status_text(&s);
                             if let Some(t) = self.model.borrow().elapsed {
-                                text.push_str(&format!("\nLast search: {} ms", t.as_millis()));
+                                text.push_str(&crate::text::fmt(
+                                    "\nLast search: {} ms",
+                                    &[&t.as_millis()],
+                                ));
                             }
                             text
                         }
                         Err(Failure::NotRunning) => crate::client::not_running_text(),
-                        Err(Failure::Untrusted) => "gozd could not be verified.".into(),
+                        Err(Failure::Untrusted) => {
+                            crate::text::tr("gozd could not be verified.").into()
+                        }
                         Err(Failure::Refused(m) | Failure::Other(m)) => m,
                     };
                     self.message_box(&text, "Index Status");
@@ -3138,28 +3145,42 @@ fn status_text(s: &DaemonStatus) -> String {
         } else {
             v.mounts.join(", ")
         };
-        out.push_str(&format!(
-            "{mounts}    {}    {} entries{}\n",
-            v.phase,
-            format::grouped(v.entries),
-            if v.metadata_pending {
-                "    (reading sizes and dates)"
-            } else {
-                ""
-            }
-        ));
+        let entries = crate::text::fmt("{} entries", &[&format::grouped(v.entries)]);
+        let phase = phase_text(&v.phase);
+        out.push_str(&format!("{mounts}    {phase}    {entries}"));
+        if v.metadata_pending {
+            out.push_str(crate::text::tr("    (reading sizes and dates)"));
+        }
+        out.push('\n');
     }
     if s.volumes.is_empty() {
-        out.push_str("No volumes indexed yet.\n");
+        out.push_str(crate::text::tr("No volumes indexed yet.\n"));
     }
     if s.process_working_set > 0 {
-        out.push_str(&format!(
+        out.push_str(&crate::text::fmt(
             "\ngozd memory: {} in use, {} committed",
-            format::size_short(s.process_working_set),
-            format::size_short(s.process_private_bytes)
+            &[
+                &format::size_short(s.process_working_set),
+                &format::size_short(s.process_private_bytes),
+            ],
         ));
     }
     out
+}
+
+/// What Index Status says of a volume's phase: gozd's own words for it, in
+/// the interface's language.
+fn phase_text(phase: &goz_core::types::VolumePhase) -> String {
+    use goz_core::types::VolumePhase as Phase;
+    let text = match phase {
+        Phase::Bootstrapping => "bootstrapping",
+        Phase::Live => "live",
+        Phase::Rescanning => "rescanning",
+        Phase::Snapshot => "snapshot (no journal; cannot track changes)",
+        Phase::Offline => "offline",
+        Phase::Failed { reason } => return crate::text::fmt("failed ({})", &[reason]),
+    };
+    crate::text::tr(text).to_owned()
 }
 
 /// The results list's subclass ([`LIST_SUBCLASS`]).

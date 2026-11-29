@@ -168,6 +168,44 @@ pub fn menu_label(lang: Lang, text: &str) -> String {
     }
 }
 
+/// The way to a menu item, `Tools > Start goz Service`, from the labels of
+/// the menus and the item on it (`&Tools`, `&Start goz Service`): each in
+/// the interface's language, as the menu shows it, without its access key.
+pub fn menu_path(labels: &[&str]) -> String {
+    let mut out = String::new();
+    for label in labels {
+        if !out.is_empty() {
+            out.push_str(" > ");
+        }
+        out.push_str(&without_access_key(tr(label)));
+    }
+    out
+}
+
+/// `label` as words, without its access key: `&Tools` is `Tools`, and
+/// `工具(&T)` is `工具` (an `&&`, an `&` shown as itself, stays one `&`).
+fn without_access_key(label: &str) -> String {
+    // Chinese Windows' `(&T)`, after the words or before their `...`.
+    let bracketed = label
+        .match_indices("(&")
+        .map(|(at, _)| at)
+        .find(|&at| label.as_bytes().get(at + 3) == Some(&b')'));
+    let (head, tail) = match bracketed {
+        Some(at) => (&label[..at], &label[at + 4..]),
+        None => (label, ""),
+    };
+    let mut out = String::with_capacity(label.len());
+    let mut chars = head.chars().chain(tail.chars());
+    while let Some(c) = chars.next() {
+        if c == '&' {
+            out.extend(chars.next());
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
 /// `template` in the interface's language with its placeholders filled by
 /// `args`: a message whose words come from the language and whose values
 /// (`3`, a path, a file name) are goz-gui's.
@@ -328,6 +366,22 @@ mod tests {
         assert_eq!(placeholders("{} of {}"), [Slot::Next, Slot::Next]);
         assert_eq!(placeholders("从 {1} 导入 {0}"), [Slot::At(1), Slot::At(0)]);
         assert_eq!(placeholders("{x} {"), []);
+    }
+
+    #[test]
+    fn a_menu_path_names_the_menus_as_they_are_shown() {
+        assert_eq!(
+            menu_path(&["&Tools", "&Start goz Service"]),
+            "Tools > Start goz Service"
+        );
+        assert_eq!(without_access_key("工具(&T)"), "工具");
+        assert_eq!(without_access_key("导出(&X)..."), "导出...");
+        assert_eq!(without_access_key("Copy && &Paste"), "Copy & Paste");
+        let zh: Vec<String> = ["&Tools", "&Start goz Service"]
+            .iter()
+            .map(|label| without_access_key(tr_in(Lang::ZhCn, label)))
+            .collect();
+        assert_eq!(zh.join(" > "), "工具 > 启动 goz 服务");
     }
 
     #[test]

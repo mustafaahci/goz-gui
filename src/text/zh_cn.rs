@@ -1550,4 +1550,175 @@ pub const ENTRIES: &[(&str, &str)] = &[
     ("Never", "从不"),
     ("Always", "总是"),
     ("While Searching", "搜索时"),
+    // Messages the code builds from a template and its values.
+    (
+        "{} is goz-gui's own file. Export the bookmarks to another file or folder.",
+        "{} 是 goz-gui 自身的文件。请将书签导出到其他文件或文件夹。",
+    ),
+    (
+        "{} is goz-gui's own file. Export the search history to another file or folder.",
+        "{} 是 goz-gui 自身的文件。请将搜索历史导出到其他文件或文件夹。",
+    ),
+    (
+        "{} is goz-gui's own file. Export the run history to another file or folder.",
+        "{} 是 goz-gui 自身的文件。请将运行历史导出到其他文件或文件夹。",
+    ),
+    (
+        "{} is one of goz-gui's own files; an export would replace it. Choose another file.",
+        "{} 是 goz-gui 自身的文件之一，导出会替换它。请选择其他文件。",
+    ),
+    (
+        "{} holds no filters of the user's own.",
+        "{} 中没有用户自己的筛选器。",
+    ),
+    (
+        "{} holds none of goz-gui's files.",
+        "{} 中没有 goz-gui 的文件。",
+    ),
+    (
+        "{} files were exported to {}:\n\n{}",
+        "已将 {} 个文件导出到 {}：\n\n{}",
+    ),
+    (
+        "The settings could not be exported to {}:\n\n{}",
+        "无法将设置导出到 {}：\n\n{}",
+    ),
+    ("{} could not be read whole: {}", "无法完整读取 {}：{}"),
+    (
+        "{}: {} rows without a path were left out",
+        "{}：已略去 {} 个没有路径的行",
+    ),
+    (
+        "The run history could not be exported to {}: {}",
+        "无法将运行历史导出到 {}：{}",
+    ),
+    ("{} could not be imported: {}", "无法导入 {}：{}"),
+    (
+        "The file list could not be exported to {}: {}",
+        "无法将文件列表导出到 {}：{}",
+    ),
+    ("{} cannot be written: {}", "无法写入 {}：{}"),
+    (
+        "The filters could not be saved: goz-gui has no data folder.",
+        "无法保存筛选器：goz-gui 没有数据文件夹。",
+    ),
+    (
+        "Type a result number from 1 to {}.",
+        "请输入 1 到 {} 之间的结果编号。",
+    ),
+    ("1 item", "1 个项目"),
+    ("{} items", "{} 个项目"),
+    ("1 more folder", "还有 1 个文件夹"),
+    ("{} more folders", "还有 {} 个文件夹"),
+    (
+        "1 item merged into or replaced one of its name: it cannot be undone",
+        "1 个项目已合并到或替换了同名项目：无法撤销",
+    ),
+    (
+        "{} items merged into or replaced ones of their names: they cannot be undone",
+        "{} 个项目已合并到或替换了同名项目：无法撤销",
+    ),
+    (
+        "1 item inside a selected folder moves with its folder",
+        "已选择的文件夹中的 1 个项目会随其文件夹一起移动",
+    ),
+    (
+        "{} items inside selected folders move with their folders",
+        "已选择的文件夹中的 {} 个项目会随其文件夹一起移动",
+    ),
+    (
+        "{}: \"{}\" is not a date.\n\nType in an ISO 8601 date:\nYYYY-MM-DDThh:mm:ss\nThe earliest time is used for omitted information.\nFor example: {}",
+        "{}：“{}”不是日期。\n\n请输入 ISO 8601 格式的日期：\nYYYY-MM-DDThh:mm:ss\n省略的部分使用最早的时间。\n例如：{}",
+    ),
+    ("goz-gui {} Settings", "goz-gui {} 设置"),
+    // The renamer's new format menu: its variables.
+    (
+        "\\0   Text matched in old format",
+        "\\0   与旧格式匹配的文本",
+    ),
+    ("{}   Saved match {}", "{}   保存的匹配 {}"),
+    (
+        "{}   replace with saved match in variable {}",
+        "{}   替换为变量 {} 中保存的匹配",
+    ),
+    // Color Filters' list.
+    (
+        "{}  \u{2014}  files and folders  \u{2014}  {} / {}",
+        "{}  \u{2014}  文件和文件夹  \u{2014}  {} / {}",
+    ),
+    (
+        "{}  \u{2014}  files  \u{2014}  {} / {}",
+        "{}  \u{2014}  文件  \u{2014}  {} / {}",
+    ),
+    (
+        "{}  \u{2014}  folders  \u{2014}  {} / {}",
+        "{}  \u{2014}  文件夹  \u{2014}  {} / {}",
+    ),
+    (
+        "{}  \u{2014}  nothing  \u{2014}  {} / {}",
+        "{}  \u{2014}  无  \u{2014}  {} / {}",
+    ),
+    ("(none)", "（无）"),
+    // gozd, the service and the connection to it.
+    (
+        "The goz service is not installed. Run gozd.exe install from an elevated terminal.",
+        "goz 服务未安装。请在提升权限的终端中运行 gozd.exe install。",
+    ),
+    ("The goz service is disabled.", "goz 服务已禁用。"),
+    ("The goz service is stopped. {}", "goz 服务已停止。{}"),
+    ("The goz service is starting…", "goz 服务正在启动…"),
+    ("The goz service is stopping.", "goz 服务正在停止。"),
+    ("The goz service is paused.", "goz 服务已暂停。"),
+    ("Waiting for gozd…", "正在等待 gozd…"),
+    ("gozd is not running.", "gozd 未运行。"),
+    ("gozd is not running", "gozd 未运行"),
+    ("gozd could not be verified", "无法验证 gozd"),
+    (
+        "Something other than gozd holds goz's pipe; goz-gui will not read from it.",
+        "goz 的管道被 gozd 以外的程序占用；goz-gui 不会从中读取。",
+    ),
+    (
+        "the pipe's owner is not the goz service",
+        "管道的所有者不是 goz 服务",
+    ),
+    (
+        "this gozd does not list the \"config\" feature",
+        "此 gozd 未提供“config”功能",
+    ),
+    ("gozd closed the connection", "gozd 关闭了连接"),
+    ("gozd did not reply in time", "gozd 未及时响应"),
+    ("cannot open {}: {}", "无法打开 {}：{}"),
+    ("cannot write to gozd", "无法写入 gozd"),
+    ("cannot write to gozd: {}", "无法写入 gozd：{}"),
+    ("cancelled", "已取消"),
+    (
+        "unexpected reply from gozd to Watch",
+        "来自 gozd 的 Watch 意外回复",
+    ),
+    // Index Status.
+    ("{} entries", "{} 个条目"),
+    (
+        "    (reading sizes and dates)",
+        "    （正在读取大小和日期）",
+    ),
+    ("No volumes indexed yet.\n", "尚未索引任何卷。\n"),
+    (
+        "\ngozd memory: {} in use, {} committed",
+        "\ngozd 内存：已使用 {}，已提交 {}",
+    ),
+    ("\nLast search: {} ms", "\n上次搜索：{} 毫秒"),
+    ("bootstrapping", "正在初始化"),
+    ("live", "实时"),
+    ("rescanning", "正在重新扫描"),
+    (
+        "snapshot (no journal; cannot track changes)",
+        "快照（无日志；无法跟踪更改）",
+    ),
+    ("offline", "离线"),
+    ("failed ({})", "失败（{}）"),
+    // About.
+    (
+        "goz-gui {}\n\nA native Windows front end for goz, the instant NTFS file search.\n{}",
+        "goz-gui {}\n\ngoz 的原生 Windows 前端，goz 是即时 NTFS 文件搜索工具。\n{}",
+    ),
 ];

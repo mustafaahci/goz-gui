@@ -318,7 +318,9 @@ impl App {
                     crate::client::Streamed::Stopped => return,
                     crate::client::Streamed::Failed(f) => Err(match f {
                         crate::client::Failure::NotRunning => crate::client::not_running_text(),
-                        crate::client::Failure::Untrusted => "gozd could not be verified".into(),
+                        crate::client::Failure::Untrusted => {
+                            crate::text::tr("gozd could not be verified").into()
+                        }
                         crate::client::Failure::Refused(m) | crate::client::Failure::Other(m) => m,
                     }),
                 };

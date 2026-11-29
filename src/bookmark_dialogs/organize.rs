@@ -796,9 +796,9 @@ impl Organize<'_> {
             // back would lose every bookmark not exported.
             warn(
                 dlg,
-                &format!(
+                &crate::text::fmt(
                     "{} is goz-gui's own file. Export the bookmarks to another file or folder.",
-                    path.display()
+                    &[&path.display()],
                 ),
             );
             return;

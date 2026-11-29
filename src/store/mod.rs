@@ -132,11 +132,11 @@ fn merge_and_write(
                         .file_name()
                         .map(|n| n.to_string_lossy().into_owned())
                         .unwrap_or_default(),
-                    &if backup.is_some() {
+                    &crate::text::tr(if backup.is_some() {
                         "its backup was used"
                     } else {
                         "the settings read at startup were used"
-                    },
+                    }),
                 ],
             ));
             (backup.unwrap_or_else(|| base.clone()), None)

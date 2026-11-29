@@ -224,7 +224,7 @@ pub fn ask(owner: HWND, look: Look) -> Option<Action> {
     )
     .control(
         Class::Static,
-        concat!("goz-gui ", env!("CARGO_PKG_VERSION"), " Settings"),
+        &crate::text::fmt("goz-gui {} Settings", &[&env!("CARGO_PKG_VERSION")]),
         STATIC,
         WS_GROUP,
         0,

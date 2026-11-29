@@ -118,10 +118,13 @@ fn landed(results: &[StepResult]) -> Option<String> {
         .count();
     match n {
         0 => None,
-        1 => Some("1 item merged into or replaced one of its name: it cannot be undone".into()),
-        n => Some(format!(
+        1 => Some(
+            crate::text::tr("1 item merged into or replaced one of its name: it cannot be undone")
+                .into(),
+        ),
+        n => Some(crate::text::fmt(
             "{} items merged into or replaced ones of their names: they cannot be undone",
-            crate::format::grouped(n as u64)
+            &[&crate::format::grouped(n as u64)],
         )),
     }
 }
@@ -550,11 +553,11 @@ impl App {
             return;
         }
         self.show_note(if n == 1 {
-            "1 item inside a selected folder moves with its folder".into()
+            crate::text::tr("1 item inside a selected folder moves with its folder").into()
         } else {
-            format!(
+            crate::text::fmt(
                 "{} items inside selected folders move with their folders",
-                crate::format::grouped(n as u64)
+                &[&crate::format::grouped(n as u64)],
             )
         });
     }

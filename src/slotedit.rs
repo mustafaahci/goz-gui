@@ -380,10 +380,9 @@ impl Dlg {
         let text = if self.job.borrow().is_some() {
             crate::text::fmt("Importing... {}", &[&items_text(n)])
         } else if selected > 1 {
-            format!(
+            crate::text::fmt(
                 "{} ({} selected)",
-                items_text(n),
-                crate::format::grouped(selected as u64)
+                &[&items_text(n), &crate::format::grouped(selected as u64)],
             )
         } else {
             items_text(n)
@@ -546,7 +545,7 @@ impl Dlg {
             Err(e) => warn(
                 dlg,
                 "Import File List",
-                &format!("{} could not be imported: {e}", path.display()),
+                &crate::text::fmt("{} could not be imported: {}", &[&path.display(), &e]),
             ),
         }
     }
@@ -630,20 +629,23 @@ impl Dlg {
             warn(
                 dlg,
                 "Export File List",
-                &format!(
-                    "The file list could not be exported to {}: {e}",
-                    path.display()
+                &crate::text::fmt(
+                    "The file list could not be exported to {}: {}",
+                    &[&path.display(), &e],
                 ),
             );
         } else {
             set_text(
                 item(dlg, ID_COUNT),
-                &format!(
+                &crate::text::fmt(
                     "Exported {} to {}",
-                    items_text(self.names.borrow().len()),
-                    path.file_name()
-                        .map(|n| n.to_string_lossy().into_owned())
-                        .unwrap_or_default()
+                    &[
+                        &items_text(self.names.borrow().len()),
+                        &path
+                            .file_name()
+                            .map(|n| n.to_string_lossy().into_owned())
+                            .unwrap_or_default(),
+                    ],
                 ),
             );
         }

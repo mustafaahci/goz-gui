@@ -341,9 +341,9 @@ impl Dlg<'_> {
         }
         win::invalidate(list, None, true);
         let count = if n == 1 {
-            "1 item".to_owned()
+            crate::text::tr("1 item").to_owned()
         } else {
-            format!("{} items", crate::format::grouped(n as u64))
+            crate::text::fmt("{} items", &[&crate::format::grouped(n as u64)])
         };
         win::set_text(item(dlg, ID_COUNT), &count);
         self.update_buttons(dlg);

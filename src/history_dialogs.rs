@@ -641,10 +641,10 @@ impl Dlg<'_> {
             warn(
                 dlg,
                 self.title,
-                &format!(
+                &crate::text::fmt(
                     "{} is goz-gui's own file. Export the search history to another file or \
                      folder.",
-                    path.display()
+                    &[&path.display()],
                 ),
             );
             return;

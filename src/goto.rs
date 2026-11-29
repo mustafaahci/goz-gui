@@ -106,9 +106,9 @@ fn proc(s: &Ask, m: &Msg) -> isize {
                     let Some(n) = result_number(&win::text(number), s.count) else {
                         msgbox::show(
                             dlg,
-                            &format!(
+                            &crate::text::fmt(
                                 "Type a result number from 1 to {}.",
-                                format::grouped(s.count)
+                                &[&format::grouped(s.count)],
                             ),
                             "Go To Result",
                             MB_OK | MB_ICONWARNING,

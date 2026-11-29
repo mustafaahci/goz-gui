@@ -479,9 +479,9 @@ impl App {
             Err(e) if ask => {
                 msgbox::show(
                     self.hwnd,
-                    &format!(
-                        "The file list could not be opened:\n\n{}\n\n{e}",
-                        full.display()
+                    &crate::text::fmt(
+                        "The file list could not be opened:\n\n{}\n\n{}",
+                        &[&full.display(), &e],
                     ),
                     "Open File List",
                     MB_OK | MB_ICONWARNING,
@@ -799,12 +799,14 @@ impl App {
     /// rows it left out.
     fn say_how_read(&self, list: &FileList) {
         if let Some(why) = list.error() {
-            self.show_note(format!("{} could not be read whole: {why}", list.name()));
+            self.show_note(crate::text::fmt(
+                "{} could not be read whole: {}",
+                &[&list.name(), &why],
+            ));
         } else if list.skipped() > 0 {
-            self.show_note(format!(
+            self.show_note(crate::text::fmt(
                 "{}: {} rows without a path were left out",
-                list.name(),
-                crate::format::grouped(list.skipped())
+                &[&list.name(), &crate::format::grouped(list.skipped())],
             ));
         }
     }
@@ -928,18 +930,16 @@ impl App {
         self.writer.flush(crate::store::file::WRITE_WAIT);
         let (text, icon) = match settings_io::export(data, folder) {
             Ok(names) => (
-                format!(
+                crate::text::fmt(
                     "{} files were exported to {}:\n\n{}",
-                    names.len(),
-                    folder.display(),
-                    names.join("\n")
+                    &[&names.len(), &folder.display(), &names.join("\n")],
                 ),
                 MB_ICONINFORMATION,
             ),
             Err(e) => (
-                format!(
-                    "The settings could not be exported to {}:\n\n{e}",
-                    folder.display()
+                crate::text::fmt(
+                    "The settings could not be exported to {}:\n\n{}",
+                    &[&folder.display(), &e],
                 ),
                 MB_ICONWARNING,
             ),
@@ -957,7 +957,7 @@ impl App {
             if !test {
                 msgbox::show(
                     self.hwnd,
-                    &format!("{} holds none of goz-gui's files.", folder.display()),
+                    &crate::text::fmt("{} holds none of goz-gui's files.", &[&folder.display()]),
                     "Import Settings",
                     MB_OK | MB_ICONWARNING,
                 );

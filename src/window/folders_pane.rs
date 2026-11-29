@@ -193,9 +193,9 @@ struct Node {
 /// The text of the item counting `n` subfolders the tree leaves out.
 fn more_label(n: usize) -> Vec<u16> {
     let text = if n == 1 {
-        "1 more folder".to_owned()
+        crate::text::tr("1 more folder").to_owned()
     } else {
-        format!("{} more folders", crate::format::grouped(n as u64))
+        crate::text::fmt("{} more folders", &[&crate::format::grouped(n as u64)])
     };
     text.encode_utf16().collect()
 }
