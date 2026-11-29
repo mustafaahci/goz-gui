@@ -387,6 +387,36 @@ mod tests {
         }
     }
 
+    /// The access key of a label, upper case: the letter after its `&`
+    /// (`&&` is an `&` shown as itself, not one).
+    fn access_key(label: &str) -> Option<char> {
+        let mut chars = label.chars();
+        while let Some(c) = chars.next() {
+            if c == '&' {
+                match chars.next() {
+                    Some('&') => {}
+                    key => return key.map(|k| k.to_ascii_uppercase()),
+                }
+            }
+        }
+        None
+    }
+
+    #[test]
+    fn a_translation_keeps_the_access_key_of_its_english() {
+        for &(en, zh) in zh_cn::ENTRIES {
+            let key = access_key(en);
+            assert_eq!(key, access_key(zh), "{en} and {zh} have other access keys");
+            if let Some(key) = key {
+                // Chinese Windows' way: the letter in brackets after the words.
+                assert!(
+                    zh.contains(&format!("(&{key})")),
+                    "{zh} (for {en}) does not end its words with (&{key})"
+                );
+            }
+        }
+    }
+
     #[test]
     fn a_translation_fills_the_places_of_its_english() {
         assert_fills_the_same_places("{} of {}", "{} / {}");
