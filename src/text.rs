@@ -19,6 +19,8 @@ use std::fmt::Display;
 use std::sync::LazyLock;
 use std::sync::atomic::{AtomicU8, Ordering};
 
+#[cfg(test)]
+mod coverage;
 mod zh_cn;
 
 /// The language of the interface, as Options > General offers it.
