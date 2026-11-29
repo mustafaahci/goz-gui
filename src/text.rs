@@ -97,10 +97,21 @@ pub fn is_zh() -> bool {
 }
 
 /// The face the window's own fonts use, when the interface's language
-/// wants one other than Windows' message font: Chinese text in Microsoft
-/// YaHei UI, the face Chinese Windows uses for its interface.
+/// wants one other than Windows' message font. See [`message_face_for`].
 pub fn message_face() -> Option<&'static str> {
-    is_zh().then_some("Microsoft YaHei UI")
+    message_face_for(crate::win::locale::user_ui_language(), lang())
+}
+
+/// The face for a system whose UI language is `system` (a LANGID) showing
+/// the interface in `lang`: Microsoft YaHei UI when the interface is Chinese
+/// and the system is not, as on an English Windows set to Chinese in
+/// Options, whose message font may not have the glyphs. A Chinese Windows,
+/// Simplified or Traditional, keeps its own message font, which already
+/// shows Chinese: Traditional Windows' is Microsoft JhengHei UI, and YaHei
+/// would draw everything in it, the user's file names too, in the
+/// mainland's shapes.
+fn message_face_for(system: u16, lang: Lang) -> Option<&'static str> {
+    (lang == Lang::ZhCn && !is_chinese(system)).then_some("Microsoft YaHei UI")
 }
 
 /// Sets the interface's language from the settings' `language` value: the
@@ -130,8 +141,13 @@ fn hook() -> Option<Lang> {
 /// Whether the user's UI language is Chinese (any script; the interface
 /// has Simplified Chinese only).
 fn system_is_chinese() -> bool {
+    is_chinese(crate::win::locale::user_ui_language())
+}
+
+/// Whether the LANGID `id` is Chinese in any script or region.
+fn is_chinese(id: u16) -> bool {
     // LANG_CHINESE, the primary language's 10 bits of a LANGID.
-    crate::win::locale::user_ui_language() & 0x3ff == 0x04
+    id & 0x3ff == 0x04
 }
 
 /// The dictionary: each English string the interface shows and what it
@@ -303,6 +319,25 @@ mod tests {
         assert_eq!(Lang::System.resolved(Lang::ZhCn), Lang::ZhCn);
         assert_eq!(Lang::En.resolved(Lang::ZhCn), Lang::En);
         assert_eq!(Lang::ZhCn.resolved(Lang::En), Lang::ZhCn);
+    }
+
+    #[test]
+    fn a_chinese_interface_on_an_english_system_uses_yahei() {
+        // en-US
+        assert_eq!(
+            message_face_for(0x0409, Lang::ZhCn),
+            Some("Microsoft YaHei UI")
+        );
+        assert_eq!(message_face_for(0x0409, Lang::En), None);
+    }
+
+    #[test]
+    fn a_chinese_system_keeps_its_own_message_font() {
+        // zh-CN, zh-TW, zh-HK, zh-SG, and zh-MO with it.
+        for system in [0x0804, 0x0404, 0x0C04, 0x1004, 0x1404] {
+            assert_eq!(message_face_for(system, Lang::ZhCn), None, "{system:#06x}");
+            assert_eq!(message_face_for(system, Lang::En), None, "{system:#06x}");
+        }
     }
 
     #[test]
