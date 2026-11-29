@@ -462,12 +462,14 @@ const ZH_IN_GOZ_GUI: &[(&str, &str)] = &[
     ),
 ];
 
+/// The display column where the Chinese help's text starts.
+const ZH_COLUMN: usize = 26;
+
 /// The Chinese help: a display column of `column`, goz's rows at the left.
 fn zh_text(boolean: bool) -> String {
-    const COLUMN: usize = 26;
     let mut out = String::from(ZH_HEAD);
     for (usage, text) in ZH_SEARCH_TEXT {
-        push_row(&mut out, usage, text, COLUMN);
+        push_row(&mut out, usage, text, ZH_COLUMN);
     }
     let mut tables: Vec<(&str, &[(&str, &str)])> = Vec::new();
     if !boolean {
@@ -479,7 +481,7 @@ fn zh_text(boolean: bool) -> String {
         out.push_str(title);
         out.push('\n');
         for (usage, text) in rows {
-            push_row(&mut out, usage, text, COLUMN);
+            push_row(&mut out, usage, text, ZH_COLUMN);
         }
     }
     out
@@ -514,40 +516,94 @@ fn push_row(out: &mut String, usage: &str, text: &str, column: usize) {
 /// How many columns `text` takes in the help's monospaced font: a wide
 /// (CJK) character takes two.
 fn columns(text: &str) -> usize {
-    text.chars()
-        .map(|c| match c as u32 {
-            0x1100..=0x115f
-            | 0x2e80..=0xa4cf
-            | 0xac00..=0xd7a3
-            | 0xf900..=0xfaff
-            | 0xfe30..=0xfe4f
-            | 0xff00..=0xff60
-            | 0xffe0..=0xffe6
-            | 0x1f300..=0x1f64f
-            | 0x1f900..=0x1f9ff
-            | 0x20000..=0x3fffd => 2,
-            _ => 1,
-        })
-        .sum()
+    text.chars().map(char_columns).sum()
 }
 
-/// `text` broken after spaces to at most `width` columns; a word longer
-/// than a line (a path, a long term) is broken too.
+/// How many columns `c` takes: two for a wide (CJK) character, else one.
+fn char_columns(c: char) -> usize {
+    match c as u32 {
+        0x1100..=0x115f
+        | 0x2e80..=0xa4cf
+        | 0xac00..=0xd7a3
+        | 0xf900..=0xfaff
+        | 0xfe30..=0xfe4f
+        | 0xff00..=0xff60
+        | 0xffe0..=0xffe6
+        | 0x1f300..=0x1f64f
+        | 0x1f900..=0x1f9ff
+        | 0x20000..=0x3fffd => 2,
+        _ => 1,
+    }
+}
+
+/// Punctuation that opens: a line does not end with it.
+const OPENING: &str = "（「『“‘《〈【〔［｛";
+
+/// Punctuation that closes: a line does not start with it.
+const CLOSING: &str = "）」』”’》〉】〕］｝，。；：！？、％";
+
+/// Whether a line may break between `before` and `after`, which `space`
+/// says one or more spaces separate. A line breaks at a space or next to a
+/// wide character, never inside a run of ASCII (a term such as
+/// `dm:2024-01-01..2024-03-31` or a path), before closing punctuation or
+/// after opening punctuation.
+fn may_break(before: char, after: char, space: bool) -> bool {
+    if OPENING.contains(before) || CLOSING.contains(after) {
+        return false;
+    }
+    space || char_columns(before) == 2 || char_columns(after) == 2
+}
+
+/// `text` cut where a line may break: each piece with the number of spaces
+/// before it, which a line that starts with the piece leaves out.
+fn pieces(text: &str) -> Vec<(usize, &str)> {
+    let mut out = Vec::new();
+    let mut start = 0;
+    let mut gap = 0;
+    let mut spaces = 0;
+    let mut prev = None;
+    for (i, c) in text.char_indices() {
+        if c == ' ' {
+            spaces += 1;
+            continue;
+        }
+        match prev {
+            Some(p) if may_break(p, c, spaces > 0) => {
+                out.push((gap, &text[start..i - spaces]));
+                (start, gap) = (i, spaces);
+            }
+            Some(_) => {}
+            None => (start, gap) = (i, spaces),
+        }
+        spaces = 0;
+        prev = Some(c);
+    }
+    if prev.is_some() {
+        out.push((gap, &text[start..text.len() - spaces]));
+    }
+    out
+}
+
+/// `text` broken to at most `width` columns where a line may break (see
+/// `may_break`); only a piece wider than a whole line is broken where the
+/// line ends.
 fn wrap_text(text: &str, width: usize) -> Vec<String> {
     let mut lines = Vec::new();
     let mut line = String::new();
     let mut used = 0;
-    for word in text.split(' ') {
-        if used > 0 && used + 1 + columns(word) > width {
+    for (gap, piece) in pieces(text) {
+        if used > 0 && used + gap + columns(piece) > width {
             lines.push(core::mem::take(&mut line));
             used = 0;
         }
         if used > 0 {
-            line.push(' ');
-            used += 1;
+            for _ in 0..gap {
+                line.push(' ');
+            }
+            used += gap;
         }
-        for c in word.chars() {
-            let w = columns(&c.to_string());
+        for c in piece.chars() {
+            let w = char_columns(c);
             if used > 0 && used + w > width {
                 lines.push(core::mem::take(&mut line));
                 used = 0;
@@ -911,5 +967,62 @@ mod tests {
         // quotes the | is text.
         assert!(goz_core::query::parse_query("\"a|b\"").is_ok());
         assert!(goz_core::query::parse_query("a|b").is_ok());
+    }
+
+    /// The runs of ASCII in `text` that are not spaces: terms, paths and
+    /// numbers.
+    fn ascii_tokens(text: &str) -> Vec<&str> {
+        text.split(|c: char| c == ' ' || !c.is_ascii())
+            .filter(|t| !t.is_empty())
+            .collect()
+    }
+
+    #[test]
+    fn the_chinese_help_breaks_no_term_across_lines() {
+        let width = 78 - ZH_COLUMN;
+        let tables = [ZH_SEARCH_TEXT, ZH_OLDER_GOZD, ZH_IN_GOZ_GUI];
+        for (_, text) in tables.into_iter().flatten() {
+            let lines = wrap_text(text, width);
+            for token in ascii_tokens(text) {
+                assert!(
+                    lines.iter().any(|l| l.contains(token)),
+                    "{token:?} is split: {lines:#?}"
+                );
+            }
+            // Only the spaces where a line breaks are left out.
+            assert_eq!(lines.concat().replace(' ', ""), text.replace(' ', ""));
+            for line in &lines {
+                assert!(columns(line) <= width, "too wide: {line}");
+                assert!(!line.starts_with(' ') && !line.ends_with(' '), "{line:?}");
+                let first = line.chars().next().expect("a line has text");
+                let last = line.chars().last().expect("a line has text");
+                assert!(!CLOSING.contains(first), "starts with {first}: {line}");
+                assert!(!OPENING.contains(last), "ends with {last}: {line}");
+            }
+        }
+        let text = zh_text(false);
+        for term in ["dm:2024-01-01..2024-03-31", "ancestor-filelist0:"] {
+            assert!(text.lines().any(|l| l.contains(term)), "{term}");
+        }
+    }
+
+    #[test]
+    fn a_chinese_line_breaks_between_characters_but_keeps_punctuation() {
+        // Closing punctuation goes down with the character before it.
+        assert_eq!(wrap_text("一二三四。五", 8), ["一二三", "四。五"]);
+        // Opening punctuation goes down with the character after it.
+        assert_eq!(wrap_text("一二三（四）", 8), ["一二三", "（四）"]);
+        // A term that fits on a line goes down whole.
+        assert_eq!(
+            wrap_text("一二 dm:2024-01-01..2024-03-31", 28),
+            ["一二", "dm:2024-01-01..2024-03-31"]
+        );
+        assert_eq!(wrap_text("见 C:\\a（b）", 8), ["见 C:\\a", "（b）"]);
+    }
+
+    #[test]
+    fn only_a_term_wider_than_a_line_is_broken_inside() {
+        assert_eq!(wrap_text("见 abcdefghij", 6), ["见", "abcdef", "ghij"]);
+        assert_eq!(wrap_text("", 6), [""]);
     }
 }
