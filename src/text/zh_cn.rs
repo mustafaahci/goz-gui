@@ -125,11 +125,11 @@ pub const ENTRIES: &[(&str, &str)] = &[
     ),
     (
         "Result List | Focus next selected",
-        "结果列表 | 聚焦下一个选中项",
+        "结果列表 | 聚焦下一个已选择的项目",
     ),
     (
         "Result List | Focus previous selected",
-        "结果列表 | 聚焦上一个选中项",
+        "结果列表 | 聚焦上一个已选择的项目",
     ),
     ("Result List | Reset Columns", "结果列表 | 重置列"),
     (
@@ -519,12 +519,13 @@ pub const ENTRIES: &[(&str, &str)] = &[
     // The status bar.
     ("item", "个项目"),
     ("items", "个项目"),
-    ("item selected", "个项目已选中"),
-    ("items selected", "个项目已选中"),
-    ("Size: {}", "大小: {}"),
-    ("Date Modified: {}", "修改日期: {}"),
-    ("Path: {}", "路径: {}"),
-    ("Some rows were not loaded: {}", "部分行未能加载: {}"),
+    ("{} item", "{} 个项目"),
+    ("{} item selected", "已选择 {} 个项目"),
+    ("{} items selected", "已选择 {} 个项目"),
+    ("Size: {}", "大小：{}"),
+    ("Date Modified: {}", "修改日期：{}"),
+    ("Path: {}", "路径：{}"),
+    ("Some rows were not loaded: {}", "部分行未能加载：{}"),
     ("CASE", "大小写"),
     ("PATH", "路径"),
     // The search box, the find bar and the panes' cues.
@@ -544,7 +545,7 @@ pub const ENTRIES: &[(&str, &str)] = &[
     ("The preview is taking too long.", "预览时间过长。"),
     ("This file is available online only.", "此文件仅在线可用。"),
     ("The preview could not be started.", "无法启动预览。"),
-    ("Date modified: ", "修改日期: "),
+    ("Date modified: ", "修改日期："),
     // About.
     ("About goz-gui", "关于 goz-gui"),
     // Advanced Search.
@@ -697,8 +698,8 @@ pub const ENTRIES: &[(&str, &str)] = &[
     ("Tabs", "标签页"),
     ("Normal", "常规"),
     ("Normal (Highlighted)", "常规（高亮）"),
-    ("Selected", "选中"),
-    ("Inactive Selected", "非活动选中"),
+    ("Selected", "已选择"),
+    ("Inactive Selected", "已选择（非活动）"),
     ("Mouseover Row", "鼠标悬停行"),
     ("Alternate Row", "交替行"),
     ("Current Sort", "当前排序"),
@@ -742,7 +743,7 @@ pub const ENTRIES: &[(&str, &str)] = &[
     ("Show &highlighted search terms", "显示高亮的搜索词(&H)"),
     (
         "Show selected item in status &bar",
-        "在状态栏显示选中项目(&B)",
+        "在状态栏显示已选择的项目(&B)",
     ),
     ("Show total si&ze in status bar", "在状态栏显示总大小(&Z)"),
     ("Show &grid lines", "显示网格线(&G)"),
@@ -769,19 +770,19 @@ pub const ENTRIES: &[(&str, &str)] = &[
     ("{}; scroll to load the rest", "{}；滚动以加载其余项目"),
     (
         "Not done: goz-gui was not in front when the selected items had loaded",
-        "未完成：选中项目加载完成时 goz-gui 不在前台",
+        "未完成：已选择的项目加载完成时 goz-gui 不在前台",
     ),
     (
         "Not copied: something else was copied while the selected items loaded",
-        "未复制：选中项目加载期间有其他内容被复制",
+        "未复制：已选择的项目加载期间有其他内容被复制",
     ),
     (
         "The results changed: 1 selected item moved, was deselected and left out",
-        "结果已更改：1 个选中项目已移动，已被取消选中并排除",
+        "结果已更改：1 个已选择的项目已移动，已取消选择并排除",
     ),
     (
         "The results changed: {} selected items moved, were deselected and left out",
-        "结果已更改：{} 个选中项目已移动，已被取消选中并排除",
+        "结果已更改：{} 个已选择的项目已移动，已取消选择并排除",
     ),
     (
         "Could not copy: another program is using the clipboard",
@@ -883,7 +884,10 @@ pub const ENTRIES: &[(&str, &str)] = &[
         "删除文件夹“{}”及其中的所有内容？",
     ),
     ("\n\nIt holds {} and {}.", "\n\n其中包含 {} 和 {}。"),
-    ("Delete the {} selected items?", "删除选中的 {} 个项目？"),
+    (
+        "Delete the {} selected items?",
+        "要删除已选择的 {} 个项目吗？",
+    ),
     (
         "\n\nA folder goes with everything in it.",
         "\n\n文件夹会连同其中的所有内容一起删除。",
@@ -938,8 +942,8 @@ pub const ENTRIES: &[(&str, &str)] = &[
         "The window keeps this one: change it there (the View menu, the window's size, ...).",
         "此项由窗口保存：请在窗口处更改（视图菜单、窗口大小等）。",
     ),
-    ("Default: {}", "默认值: {}"),
-    ("Default: (empty)", "默认值: （空）"),
+    ("Default: {}", "默认值：{}"),
+    ("Default: (empty)", "默认值：（空）"),
     ("Shortcuts for {} command", "{} 命令的快捷键"),
     (
         "Enter a number of days from 1 to {}.",
@@ -1206,7 +1210,10 @@ pub const ENTRIES: &[(&str, &str)] = &[
         "从 {1} 导入 {0}？\n\n被替换的文件会保留在它们旁边（goz-gui.before-import.ini 等），goz-gui 将重启以使用它们。",
     ),
     ("it has more than {} results", "结果超过 {} 个"),
-    ("Loading {} selected items...", "正在加载 {} 个选中项目..."),
+    (
+        "Loading {} selected items...",
+        "正在加载已选择的 {} 个项目...",
+    ),
     (
         "Made \"{}\" in {}; it is not among the results of this search",
         "已在 {1} 中创建“{0}”；它不在本次搜索的结果中",

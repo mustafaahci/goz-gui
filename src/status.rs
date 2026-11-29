@@ -206,18 +206,16 @@ pub enum Selection {
     Many(u64),
 }
 
+/// `n` counted in the interface's language: `one`'s template for 1, else
+/// `many`'s (`"{} items"`, whose Chinese puts the number in its place).
 fn count(n: u64, one: &str, many: &str) -> String {
-    format!(
-        "{} {}",
-        format::grouped(n),
-        crate::text::tr(if n == 1 { one } else { many })
-    )
+    crate::text::fmt(if n == 1 { one } else { many }, &[&format::grouped(n)])
 }
 
 /// The left side's parts: `683 items | Size: 87.2 KB | Date Modified: … |
 /// Path: …`, or `683 items | 12 items selected`.
 pub fn left_parts(total: u64, selection: Selection) -> Vec<String> {
-    let mut parts = vec![count(total, "item", "items")];
+    let mut parts = vec![count(total, "{} item", "{} items")];
     match selection {
         Selection::None => {}
         Selection::One { size, date, parent } => {
@@ -229,7 +227,7 @@ pub fn left_parts(total: u64, selection: Selection) -> Vec<String> {
             }
             parts.push(crate::text::fmt("Path: {}", &[&parent]));
         }
-        Selection::Many(n) => parts.push(count(n, "item selected", "items selected")),
+        Selection::Many(n) => parts.push(count(n, "{} item selected", "{} items selected")),
     }
     parts
 }
