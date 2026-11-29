@@ -509,9 +509,10 @@ impl Organize {
         enable(dlg, ID_UP, custom.is_some_and(|i| i > 0));
         enable(dlg, ID_DOWN, custom.is_some_and(|i| i + 1 < count));
         let about = match row {
-            Some(Row::Builtin(_)) => {
-                "The built-in filters are goz-gui's own: they are listed, not edited.".to_owned()
-            }
+            Some(Row::Builtin(_)) => crate::text::tr(
+                "The built-in filters are goz-gui's own: they are listed, not edited.",
+            )
+            .to_owned(),
             Some(Row::Custom(i)) => {
                 let list = self.list.borrow();
                 let missing = list.custom[i].unsupported();
