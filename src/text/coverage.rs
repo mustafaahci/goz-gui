@@ -538,16 +538,23 @@ impl File {
         }
         (punct(t, open) == Some('[')).then(|| items(t, open))
     }
+}
 
-    /// The folder its modules' files are in: `src/win` for `src/win.rs` and
-    /// `src/win/mod.rs`, `src` for `src/main.rs`.
-    fn module_dir(&self) -> String {
-        let (dir, file) = self.name.rsplit_once('/').unwrap_or(("", &self.name));
-        match file {
-            "mod.rs" | "main.rs" | "lib.rs" => dir.to_owned(),
-            _ => self.name.trim_end_matches(".rs").to_owned(),
-        }
+/// The folder the modules of the file `name` are in: `src/win` for
+/// `src/win.rs` and `src/win/mod.rs`, `src` for `src/main.rs`.
+fn module_dir(name: &str) -> String {
+    let (dir, file) = name.rsplit_once('/').unwrap_or(("", name));
+    match file {
+        "mod.rs" | "main.rs" | "lib.rs" => dir.to_owned(),
+        _ => name.trim_end_matches(".rs").to_owned(),
     }
+}
+
+/// Whether the file `caller` can call what the file `home` does not make
+/// `pub`: `home` itself and the modules under it can, as
+/// `src/window/commands.rs` calls a method `src/window.rs` keeps to itself.
+fn sees_private_of(caller: &str, home: &str) -> bool {
+    caller == home || caller.starts_with(&format!("{}/", module_dir(home)))
 }
 
 /// Where the value of the `const` or `static` at `t[k]` starts: after its
@@ -586,7 +593,7 @@ fn source() -> Vec<File> {
         let src = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{name}: {e}"));
         let (file, test_modules) = File::new(&name, &src);
         // `#[cfg(test)] mod tests;`: the module's file is test code too.
-        let dir = file.module_dir();
+        let dir = module_dir(&file.name);
         test_files.extend(test_modules.iter().map(|m| format!("{dir}/{m}")));
         files.push(file);
     }
@@ -692,7 +699,8 @@ enum Called {
     Assoc(String),
     /// A method: `x.name(...)`.
     Method,
-    /// A closure: `name(...)` after `let name = |...| ...;` in `file`.
+    /// A closure: `name(...)` after `let name = |...| ...;` in `file` (or
+    /// `let mut name`, `move |...|`).
     Closure(String),
 }
 
@@ -712,7 +720,8 @@ enum Takes {
 struct Sink {
     name: String,
     called: Called,
-    /// When the function is not `pub`: the file it can be called from.
+    /// When the function is not `pub`: the file it is in, which it can be
+    /// called from, as from the modules under it (see [`sees_private_of`]).
     private_to: Option<String>,
     /// What it takes, by the argument's place (`self` not counted).
     args: BTreeSet<(usize, Takes)>,
@@ -740,7 +749,11 @@ impl Sink {
     /// Whether the name at `t[k]` in `file` is a call to this sink.
     fn is_called_at(&self, file: &File, k: usize) -> bool {
         let t = &file.tokens;
-        if self.private_to.as_ref().is_some_and(|f| *f != file.name) {
+        if self
+            .private_to
+            .as_ref()
+            .is_some_and(|home| !sees_private_of(&file.name, home))
+        {
             return false;
         }
         let method = punct(t, k.wrapping_sub(1)) == Some('.');
@@ -1170,10 +1183,7 @@ fn functions(file: &File) -> Vec<Function> {
     for k in 0..t.len() {
         if ident(t, k) == Some("fn") {
             out.extend(function_at(file, &impls, k));
-        } else if ident(t, k) == Some("let")
-            && punct(t, k + 2) == Some('=')
-            && punct(t, k + 3) == Some('|')
-        {
+        } else if ident(t, k) == Some("let") {
             out.extend(closure_at(file, k));
         }
     }
@@ -1290,11 +1300,19 @@ fn function_at(file: &File, impls: &[(Range<usize>, String)], k: usize) -> Optio
     })
 }
 
-/// The closure `let name = |...| ...;` whose `let` is at `k`.
+/// The closure `let name = |...| ...;` whose `let` is at `k`, if it is
+/// one; also `let mut name = ...` and `... = move |...| ...`.
 fn closure_at(file: &File, k: usize) -> Option<Function> {
     let t = &file.tokens;
-    let name = ident(t, k + 1)?;
-    let bar = k + 3;
+    let at = k + 1 + usize::from(ident(t, k + 1) == Some("mut"));
+    let name = ident(t, at)?;
+    if punct(t, at + 1) != Some('=') {
+        return None;
+    }
+    let bar = at + 2 + usize::from(ident(t, at + 2) == Some("move"));
+    if punct(t, bar) != Some('|') {
+        return None;
+    }
     let end = (bar + 1..t.len()).find(|&j| punct(t, j) == Some('|'))?;
     // Its parameters, `id: u16, text`: a closure's often have no type, so
     // each name may be a string.
@@ -1954,4 +1972,49 @@ fn the_scan_follows_a_function_another_file_imports() {
         .map(|(key, ..)| key)
         .collect();
     assert_eq!(keys, ["Do nothing", "Select the top result"]);
+}
+
+#[test]
+fn the_scan_follows_a_closure_that_is_mut_or_move() {
+    let keys = keys_in(
+        r#"
+        fn parse(args: &[String]) -> Result<(), String> {
+            let mut value = |needs: &str| -> Result<String, String> {
+                args.get(i).cloned().ok_or_else(|| fmt(needs, &[&arg]))
+            };
+            let say = move |what: &str| tr(what);
+            value("{} needs a search")?;
+            say("Done");
+        }
+        "#,
+    );
+    assert_eq!(keys, ["{} needs a search", "Done"]);
+}
+
+#[test]
+fn the_scan_follows_a_private_function_into_the_modules_under_it() {
+    let (window, _) = File::new(
+        "src/window.rs",
+        r#"
+        impl App {
+            fn message_box(&self, text: &str, title: &str) {
+                msgbox::show(self.hwnd, text, title, MB_OK);
+            }
+        }
+        "#,
+    );
+    let (commands, _) = File::new(
+        "src/window/commands.rs",
+        r#"fn about(app: &App) { app.message_box(&text, "About goz-gui"); }"#,
+    );
+    let (other, _) = File::new(
+        "src/other.rs",
+        r#"fn f(app: &App) { app.message_box(&text, "not this one"); }"#,
+    );
+    let keys: Vec<String> = Scan::of(&[window, commands, other])
+        .shown
+        .into_iter()
+        .map(|(key, ..)| key)
+        .collect();
+    assert_eq!(keys, ["About goz-gui"]);
 }
