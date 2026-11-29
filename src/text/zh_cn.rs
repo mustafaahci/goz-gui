@@ -1212,13 +1212,13 @@ pub const ENTRIES: &[(&str, &str)] = &[
     ),
     (
         "Import {} from {}?\n\nThe files they replace are kept beside them (goz-gui.before-import.ini, ...), and goz-gui restarts to use them.",
-        "从 {} 导入 {}？\n\n被替换的文件会保留在它们旁边（goz-gui.before-import.ini 等），goz-gui 将重启以使用它们。",
+        "从 {1} 导入 {0}？\n\n被替换的文件会保留在它们旁边（goz-gui.before-import.ini 等），goz-gui 将重启以使用它们。",
     ),
     ("it has more than {} results", "结果超过 {} 个"),
     ("Loading {} selected items...", "正在加载 {} 个选中项目..."),
     (
         "Made \"{}\" in {}; it is not among the results of this search",
-        "已在 {} 中创建“{}”；它不在本次搜索的结果中",
+        "已在 {1} 中创建“{0}”；它不在本次搜索的结果中",
     ),
     (
         "open-filelist: cannot open the file list {}: {}",

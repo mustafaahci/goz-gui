@@ -166,25 +166,82 @@ pub fn menu_label(lang: Lang, text: &str) -> String {
     }
 }
 
-/// `template` in the interface's language with its `{}`s filled by `args`,
-/// in order: a message whose words come from the language and whose values
-/// (`3`, a path, a file name) are goz-gui's. A template with fewer `{}`s
-/// than `args` has the rest left out; one with more has them empty.
+/// `template` in the interface's language with its placeholders filled by
+/// `args`: a message whose words come from the language and whose values
+/// (`3`, a path, a file name) are goz-gui's.
+///
+/// The English template fills each `{}` with the next of `args`, in order.
+/// A translation whose words want the values in another order numbers them
+/// instead: `{0}` is the first of `args`, `{1}` the second, and each may
+/// come more than once. A template uses one way or the other, never both
+/// (the dictionary's tests hold its entries to that). A `{}` or `{N}` with
+/// no value in `args` is left empty, and a value no placeholder asks for is
+/// left out.
 pub fn fmt(template: &str, args: &[&dyn Display]) -> String {
-    let template = tr(template);
+    fill(tr(template), args)
+}
+
+/// `template`, already in its language, with its placeholders filled by
+/// `args` as [`fmt`] says.
+fn fill(template: &str, args: &[&dyn Display]) -> String {
     let mut out = String::with_capacity(template.len() + 16);
     let mut rest = template;
-    let mut i = 0;
-    while let Some(at) = rest.find("{}") {
+    let mut next = 0;
+    while let Some(at) = rest.find('{') {
         out.push_str(&rest[..at]);
-        if let Some(arg) = args.get(i) {
+        let Some((slot, len)) = placeholder(&rest[at..]) else {
+            out.push('{');
+            rest = &rest[at + 1..];
+            continue;
+        };
+        let index = match slot {
+            Slot::Next => {
+                next += 1;
+                next - 1
+            }
+            Slot::At(index) => index,
+        };
+        if let Some(arg) = args.get(index) {
             out.push_str(&arg.to_string());
         }
-        rest = &rest[at + 2..];
-        i += 1;
+        rest = &rest[at + len..];
     }
     out.push_str(rest);
     out
+}
+
+/// Which of [`fmt`]'s `args` a placeholder takes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Slot {
+    /// `{}`: the one after the last `{}`'s.
+    Next,
+    /// `{N}`: the one at index `N`.
+    At(usize),
+}
+
+/// The placeholder `s` starts with, `{}` or `{N}`, and its length in bytes;
+/// `None` when `s` does not start with one.
+fn placeholder(s: &str) -> Option<(Slot, usize)> {
+    let inner = s.strip_prefix('{')?;
+    let digits = inner.bytes().take_while(u8::is_ascii_digit).count();
+    if inner.as_bytes().get(digits) != Some(&b'}') {
+        return None;
+    }
+    let slot = if digits == 0 {
+        Slot::Next
+    } else {
+        Slot::At(inner[..digits].parse().ok()?)
+    };
+    Some((slot, digits + 2))
+}
+
+/// The placeholders of `template`, in the order it has them.
+#[cfg(test)]
+fn placeholders(template: &str) -> Vec<Slot> {
+    template
+        .char_indices()
+        .filter_map(|(at, _)| placeholder(&template[at..]).map(|(slot, _)| slot))
+        .collect()
 }
 
 #[cfg(test)]
@@ -228,6 +285,50 @@ mod tests {
     }
 
     #[test]
+    fn a_numbered_template_puts_its_values_where_it_says() {
+        assert_eq!(fmt("{1} from {0}", &[&"a", &"b"]), "b from a");
+        assert_eq!(fmt("{0} and {0}", &[&7]), "7 and 7");
+        assert_eq!(fmt("{2} past the end", &[&1]), " past the end");
+        assert_eq!(fmt("{1}", &[&1, &2, &3]), "2");
+    }
+
+    #[test]
+    fn a_chinese_template_puts_each_value_in_its_own_place() {
+        let zh = |en| tr_in(Lang::ZhCn, en);
+        let ask = fill(
+            zh(
+                "Import {} from {}?\n\nThe files they replace are kept beside them (goz-gui.before-import.ini, ...), and goz-gui restarts to use them.",
+            ),
+            &[&"goz-gui.ini", &r"D:\Backup"],
+        );
+        assert!(ask.starts_with(r"从 D:\Backup 导入 goz-gui.ini？"), "{ask}");
+        let made = fill(
+            zh("Made \"{}\" in {}; it is not among the results of this search"),
+            &[&"New folder", &r"C:\Work"],
+        );
+        assert!(
+            made.starts_with(r"已在 C:\Work 中创建“New folder”"),
+            "{made}"
+        );
+    }
+
+    #[test]
+    fn a_brace_that_is_not_a_placeholder_is_kept() {
+        assert_eq!(fmt("{a} {", &[&1]), "{a} {");
+        assert_eq!(
+            fmt("{99999999999999999999999}", &[&1]),
+            "{99999999999999999999999}"
+        );
+    }
+
+    #[test]
+    fn a_template_lists_its_placeholders() {
+        assert_eq!(placeholders("{} of {}"), [Slot::Next, Slot::Next]);
+        assert_eq!(placeholders("从 {1} 导入 {0}"), [Slot::At(1), Slot::At(0)]);
+        assert_eq!(placeholders("{x} {"), []);
+    }
+
+    #[test]
     fn a_menu_label_keeps_its_shortcut() {
         assert_eq!(menu_label(Lang::En, "&Open\tCtrl+O"), "&Open\tCtrl+O");
         assert_eq!(menu_label(Lang::ZhCn, "&Open\tCtrl+O"), "打开(&O)\tCtrl+O");
@@ -239,16 +340,80 @@ mod tests {
         for &(en, zh) in zh_cn::ENTRIES {
             assert!(seen.insert(en), "{en} is in the dictionary twice");
             assert!(!zh.is_empty(), "{en} has an empty translation");
-            assert_eq!(
-                en.matches("{}").count(),
-                zh.matches("{}").count(),
-                "{en} and {zh} fill a different number of places"
-            );
+            assert_fills_the_same_places(en, zh);
             assert_eq!(
                 en.matches('&').count(),
                 zh.matches('&').count(),
                 "{en} and {zh} have a different number of access keys"
             );
         }
+    }
+
+    /// Panics unless the translation `zh` fills the places the English
+    /// `en` has: as many `{}`s, or each of the English's values by number
+    /// (`{0}` up to one fewer than its `{}`s), and not both ways.
+    fn assert_fills_the_same_places(en: &str, zh: &str) {
+        let en_slots = placeholders(en);
+        assert!(
+            en_slots.iter().all(|&slot| slot == Slot::Next),
+            "{en} numbers its placeholders; an English key fills them in order with {{}}"
+        );
+        let n = en_slots.len();
+        let zh_slots = placeholders(zh);
+        let next = zh_slots.iter().filter(|&&slot| slot == Slot::Next).count();
+        let mut numbered: Vec<usize> = zh_slots
+            .iter()
+            .filter_map(|&slot| match slot {
+                Slot::At(i) => Some(i),
+                Slot::Next => None,
+            })
+            .collect();
+        assert!(
+            next == 0 || numbered.is_empty(),
+            "{zh} (for {en}) mixes {{}} and numbered placeholders"
+        );
+        if numbered.is_empty() {
+            assert_eq!(n, next, "{en} and {zh} fill a different number of places");
+        } else {
+            numbered.sort_unstable();
+            numbered.dedup();
+            assert_eq!(
+                numbered,
+                (0..n).collect::<Vec<_>>(),
+                "{zh} does not number each of the {n} values of {en} once or more"
+            );
+        }
+    }
+
+    #[test]
+    fn a_translation_fills_the_places_of_its_english() {
+        assert_fills_the_same_places("{} of {}", "{} / {}");
+        assert_fills_the_same_places("{} of {}", "{1} {0}");
+        assert_fills_the_same_places("{} of {}", "{0}: {1}, {0}");
+        assert_fills_the_same_places("plain", "平");
+    }
+
+    #[test]
+    #[should_panic(expected = "different number")]
+    fn a_translation_with_a_place_too_few_fails() {
+        assert_fills_the_same_places("{} of {}", "{}");
+    }
+
+    #[test]
+    #[should_panic(expected = "once or more")]
+    fn a_translation_that_skips_a_value_fails() {
+        assert_fills_the_same_places("{} of {}", "{1} {1}");
+    }
+
+    #[test]
+    #[should_panic(expected = "once or more")]
+    fn a_translation_that_numbers_past_the_values_fails() {
+        assert_fills_the_same_places("{} of {}", "{0} {1} {2}");
+    }
+
+    #[test]
+    #[should_panic(expected = "mixes")]
+    fn a_translation_that_mixes_the_two_ways_fails() {
+        assert_fills_the_same_places("{} of {}", "{} {1}");
     }
 }
