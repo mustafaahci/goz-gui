@@ -1070,7 +1070,7 @@ fn paint_dark_tab(hwnd: HWND, d: &Dialog) {
         .get()
         .map(|i| d.pages[i].page.name())
         .unwrap_or_default();
-    let text: Vec<u16> = name.encode_utf16().collect();
+    let text: Vec<u16> = crate::text::tr(name).encode_utf16().collect();
     let _font = Selected::of(hdc, win::font(hwnd));
     gdi::set_bk_mode(hdc, TRANSPARENT as i32);
     gdi::set_text_color(hdc, pal.fg);
